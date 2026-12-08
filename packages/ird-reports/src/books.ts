@@ -26,7 +26,7 @@ export type Cell = string | number;
 export type Row = Record<string, Cell>;
 
 export interface Report {
-  id: 'sales-book' | 'credit-note-book' | 'sync-report';
+  id: 'sales-book' | 'credit-note-book' | 'sync-report' | 'purchase-book' | 'debit-note-book';
   title: string;
   subtitle: string;
   /** Tab name in a workbook. */

@@ -2,7 +2,7 @@
   "name": "@cbms-local/ird-reports",
   "version": "0.0.0",
   "private": true,
-  "description": "Sales Book, Credit Note Book and CBMS sync report from the CBMS SDK outbox, as JSON, CSV and XLSX (unofficial)",
+  "description": "Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX (unofficial)",
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",
@@ -32,6 +32,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@cbms-local/cbms-core": "0.0.0"
+    "@cbms-local/cbms-core": "0.0.0",
+    "zod": "^4.6.7"
   }
 }
