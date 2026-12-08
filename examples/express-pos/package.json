@@ -15,5 +15,8 @@
   },
   "optionalDependencies": {
     "mongodb": "^7.10.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

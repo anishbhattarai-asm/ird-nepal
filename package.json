@@ -9,6 +9,7 @@
     "packages/cbms-client",
     "packages/cbms-mock-server",
     "packages/cbms-adapters",
+    "packages/cbms-adapter-sqlite",
     "packages/cbms-sync",
     "packages/cbms",
     "packages/ird-reports",
@@ -27,7 +28,7 @@
     "demo": "npm run build && npm start -w express-pos"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=20.19.0"
   },
   "devDependencies": {
     "@remotemerge/nepali-date-converter": "^1.2.7",

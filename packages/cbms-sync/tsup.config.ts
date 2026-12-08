@@ -6,7 +6,7 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  target: 'node22',
+  target: 'node20',
   // Keep node: prefixes; some built-ins (node:sqlite) exist only with the prefix.
   removeNodeProtocol: false,
 });

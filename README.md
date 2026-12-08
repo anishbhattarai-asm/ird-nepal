@@ -36,7 +36,8 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 | `@cbms-local/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
 | `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
 | `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
-| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, `/sqlite`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/cbms-adapter-sqlite` | SQLite storage on Node's built-in `node:sqlite` |
 | `@cbms-local/ird-reports` | Sales Book, Credit Note Book and CBMS sync report as JSON, CSV and XLSX |
 | `@cbms-local/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
 | `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
@@ -83,7 +84,7 @@ Everything after storing (network, IRD errors) is the worker's job and shows up 
 |:-|:-|:-|
 | `/memory` | Tests and demos | Lost on restart |
 | `/mongodb` | Node/Express apps on MongoDB | Unique index; leases with `findOneAndUpdate` |
-| `/sqlite` | Offline desktop POS (Electron), one shop | `openSqlite(file)` uses Node's built-in `node:sqlite` (WAL); better-sqlite3 also works. Leasing is one `UPDATE ... RETURNING`, safe across connections |
+| `@cbms-local/cbms-adapter-sqlite` | Offline desktop POS (Electron), one shop | Its own package because it needs a newer Node (below). `openSqlite(file)` uses Node's built-in `node:sqlite` (WAL); a better-sqlite3 Database also works. Leasing is one `UPDATE ... RETURNING`, safe across connections |
 | `/postgres` | Servers, SaaS with many shops | Postgres 14+, a `pg` Pool. Leases with `FOR UPDATE SKIP LOCKED`. The database must be UTF8 (checked at startup) |
 
 All four pass the same conformance suite ([conformance.ts](packages/cbms-adapters/src/conformance.ts)).
@@ -91,7 +92,7 @@ The SQL adapters keep every field that changes after issue in its own column and
 as JSON, and their triggers refuse `DELETE` on bills and any change to audit entries, even from raw SQL.
 
 ```ts
-import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapters/sqlite';
+import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapter-sqlite';
 const storage = sqliteAdapter({ database: await openSqlite('shop.db') });
 
 import pg from 'pg';
@@ -241,7 +242,6 @@ year, the config entry is accepted only when it matches exactly, so it can stay 
 - **Storage interface** grew: `findByNumber` takes the kind and an optional fiscal year,
   `stats` replaces `counts`, and there are `findByState`, `findReturnsOf`, `activeTenants`,
   `listAudit`. `update` refuses frozen fields at runtime too.
-- **Node 22 or newer** (18 and 20 are end of life), like nepal-pay.
 - **Logs mask `username` as well as `password`**, plus any password the SDK has seen inside text.
   A password your credential resolver puts in an error message before the SDK has ever seen it
   cannot be recognised, so keep secrets out of resolver errors.
@@ -251,6 +251,19 @@ year, the config entry is accepted only when it matches exactly, so it can stay 
   and once against openpyxl. `npm audit` is at 0.
 - Not built yet: `numbering.next()` (the example POS numbers bills by timestamp, which is not the
   gap-free series per fiscal year a real POS needs), the IRD upload Excel, Purchase and Debit Note Books.
+
+## Node versions
+
+| Package | `engines.node` |
+|:-|:-|
+| Every package except the one below | `>=20.19.0` |
+| `@cbms-local/cbms-adapter-sqlite` | `^22.13.0 \|\| >=23.4.0`: `node:sqlite` needs no flag from 22.13.0 and 23.4.0 (added behind `--experimental-sqlite` in 22.5.0) |
+
+Node 18 is not supported. 20.19 is the floor because the MongoDB driver 7 needs it. Node 20 itself
+reached end of life on 2026-04-30, so prefer 22 or 24 for production. On a Node without
+`node:sqlite`, `openSqlite()` throws a ConfigError naming the versions above; pass a
+better-sqlite3 Database to `sqliteAdapter()` instead. CI runs `npm run check` on Node 20 and 22,
+and the SQLite tests skip themselves where `node:sqlite` is missing.
 
 ## IRD guard
 

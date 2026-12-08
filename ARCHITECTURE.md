@@ -582,7 +582,7 @@ interface CbmsConfig {
 | HTTP         | native `fetch` (Node 18+) with `undici` agent |
 | Excel        | `exceljs` (only in `ird-reports`)             |
 | Releases     | `changesets`, semver, GitHub Actions          |
-| Node support | 18, 20, 22                                    |
+| Node support | 20.19+, 22, 24 and newer. 18 is dropped. The SQLite adapter package needs `node:sqlite` without a flag: `^22.13.0 \|\| >=23.4.0` |
 | License      | MIT                                           |
 
 Core package has **zero runtime dependencies** except `zod` and the BS calendar.

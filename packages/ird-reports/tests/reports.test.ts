@@ -1,7 +1,6 @@
-import { DatabaseSync } from 'node:sqlite';
 import { crc32 as nodeCrc32, inflateRawSync } from 'node:zlib';
 import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { sqliteAdapter, type SqliteDatabase } from '@cbms-local/cbms-adapters/sqlite';
+import { sqliteAdapter, type SqliteDatabase } from '@cbms-local/cbms-adapter-sqlite';
 import { ValidationError, type CbmsStorage } from '@cbms-local/cbms-core';
 import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
 import { Cbms } from '@cbms-local/cbms-sync';
@@ -264,10 +263,12 @@ describe('formats', () => {
   });
 });
 
-describe('same data on another adapter', () => {
+const nodeSqlite = await import('node:sqlite').catch(() => undefined);
+
+describe.runIf(nodeSqlite)('same data on another adapter', () => {
   it('SQLite gives byte-identical books', async () => {
     mock.reset();
-    const sqlite = sqliteAdapter({ database: new DatabaseSync(':memory:') as unknown as SqliteDatabase });
+    const sqlite = sqliteAdapter({ database: new nodeSqlite!.DatabaseSync(':memory:') as unknown as SqliteDatabase });
     await buildYear(sqlite);
     const memory = await salesBook(storage, { fiscalYear: FY });
     const onSqlite = await salesBook(sqlite, { fiscalYear: FY });

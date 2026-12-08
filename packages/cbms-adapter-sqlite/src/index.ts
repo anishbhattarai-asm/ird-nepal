@@ -1,4 +1,5 @@
 import {
+  ConfigError,
   DuplicateNumberError,
   LEASABLE_STATES,
   NotFoundError,
@@ -23,7 +24,7 @@ import {
   recordFromRow,
   recordValues,
   sqliteCodec as codec,
-} from './sql-shared.js';
+} from '@cbms-local/cbms-adapters/sql';
 
 type Row = Record<string, unknown>;
 
@@ -44,13 +45,27 @@ export interface SqliteAdapterOptions {
   prefix?: string;
 }
 
+/** Node versions whose built-in node:sqlite works without a flag. Same as this package's engines. */
+export const NODE_SQLITE_VERSIONS = '^22.13.0 || >=23.4.0';
+
 /**
- * Opens a SQLite file with node:sqlite (built into Node 22.13+), in WAL mode with a busy timeout,
- * ready for sqliteAdapter. For an offline desktop POS, one file per shop.
+ * Opens a SQLite file with Node's built-in node:sqlite, in WAL mode with a busy timeout, ready for
+ * sqliteAdapter. node:sqlite needs no flag from Node 22.13.0 and 23.4.0. For an offline desktop
+ * POS, one file per shop. On older Node, pass a better-sqlite3 Database to sqliteAdapter instead.
  */
 export async function openSqlite(filename: string): Promise<SqliteDatabase> {
-  const { DatabaseSync } = await import('node:sqlite');
-  const database = new DatabaseSync(filename);
+  let mod: Record<string, unknown>;
+  try {
+    mod = (await import('node:sqlite')) as unknown as Record<string, unknown>;
+  } catch (error) {
+    throw new ConfigError(
+      `node:sqlite is not available in Node ${globalThis.process?.version ?? '(unknown)'}: it needs ${NODE_SQLITE_VERSIONS}. Upgrade Node, or pass a better-sqlite3 Database to sqliteAdapter.`,
+      { cause: error },
+    );
+  }
+  // Node 26 renamed DatabaseSync to Database and keeps the old name as an alias.
+  const Database = (mod.Database ?? mod.DatabaseSync) as new (file: string) => SqliteDatabase;
+  const database = new Database(filename);
   database.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;');
   return database as unknown as SqliteDatabase;
 }

@@ -1,20 +1,31 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
 import { Cbms } from '@cbms-local/cbms-sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { storageConformance } from '../src/conformance.js';
-import { openSqlite, sqliteAdapter, type SqliteDatabase } from '../src/sqlite.js';
+import { storageConformance } from '@cbms-local/cbms-adapters/conformance';
+import { openSqlite, sqliteAdapter, type SqliteDatabase } from '../src/index.js';
 
-describe('sqlite adapter conformance', () => {
-  for (const c of storageConformance(() => sqliteAdapter({ database: new DatabaseSync(':memory:') as unknown as SqliteDatabase }))) {
+// node:sqlite exists unflagged from Node 22.13 / 23.4. On older Node (CI runs Node 20 too) the
+// SQLite tests are skipped, and openSqlite must say why.
+const nodeSqlite = await import('node:sqlite').catch(() => undefined);
+type DatabaseSync = { close(): void; exec(sql: string): void };
+const memoryDb = () => new nodeSqlite!.DatabaseSync(':memory:') as unknown as SqliteDatabase;
+
+describe.runIf(!nodeSqlite)('without node:sqlite', () => {
+  it('openSqlite explains which Node versions it needs', async () => {
+    await expect(openSqlite(':memory:')).rejects.toThrow(/^22.13.0 || >=23.4.0/);
+  });
+});
+
+describe.runIf(nodeSqlite)('sqlite adapter conformance', () => {
+  for (const c of storageConformance(() => sqliteAdapter({ database: memoryDb() }))) {
     it(c.name, c.run);
   }
 });
 
-describe('sqlite on a file', () => {
+describe.runIf(nodeSqlite)('sqlite on a file', () => {
   let mock: MockServer;
   let dir: string;
   // Every connection is closed before the folder is removed (Windows will not delete open files).
@@ -79,6 +90,6 @@ describe('sqlite on a file', () => {
   });
 
   it('rejects an unsafe table prefix', () => {
-    expect(() => sqliteAdapter({ database: new DatabaseSync(':memory:') as unknown as SqliteDatabase, prefix: 'x; DROP TABLE y' })).toThrow(TypeError);
+    expect(() => sqliteAdapter({ database: memoryDb(), prefix: 'x; DROP TABLE y' })).toThrow(TypeError);
   });
 });
