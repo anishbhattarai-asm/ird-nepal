@@ -1,4 +1,4 @@
-import { startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
+import { startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Redactor } from '../src/logger.js';
 import type { Logger } from '../src/logger.js';

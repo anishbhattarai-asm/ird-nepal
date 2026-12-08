@@ -1,8 +1,8 @@
 {
-  "name": "@cbms-local/cbms-adapters",
+  "name": "@nepalkit/cbms-adapters",
   "version": "0.0.0",
   "private": true,
-  "description": "Storage adapters (memory, MongoDB, Postgres) and the conformance suite for the CBMS SDK (unofficial). SQLite is in @cbms-local/cbms-adapter-sqlite.",
+  "description": "Storage adapters (memory, MongoDB, Postgres) and the conformance suite for the CBMS SDK (unofficial). SQLite is in @nepalkit/cbms-adapter-sqlite.",
   "keywords": [
     "nepal",
     "ird",
@@ -82,7 +82,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@cbms-local/cbms-core": "0.0.0"
+    "@nepalkit/cbms-core": "0.0.0"
   },
   "peerDependencies": {
     "mongodb": ">=6.0.0",

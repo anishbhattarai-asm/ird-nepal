@@ -1,9 +1,9 @@
 import { crc32 as nodeCrc32, inflateRawSync } from 'node:zlib';
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { sqliteAdapter, type SqliteDatabase } from '@cbms-local/cbms-adapter-sqlite';
-import { ValidationError, type CbmsStorage } from '@cbms-local/cbms-core';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
-import { Cbms } from '@cbms-local/cbms-sync';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
+import { sqliteAdapter, type SqliteDatabase } from '@nepalkit/cbms-adapter-sqlite';
+import { ValidationError, type CbmsStorage } from '@nepalkit/cbms-core';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
+import { Cbms } from '@nepalkit/cbms-sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { creditNoteBook, salesBook, syncReport, type Report } from '../src/books.js';
 import { toCsv, toJson, toXlsx } from '../src/formats.js';

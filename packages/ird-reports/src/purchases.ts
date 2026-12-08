@@ -20,7 +20,7 @@ import {
   type CivilDate,
   type Paisa,
   type ValidationIssue,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 import { fiscalMonthLabel, type Column, type Report, type Row } from './books.js';
 
 /** One supplier bill. Amounts are paisa. Give either `date` or `bsDate`. */

@@ -8,8 +8,8 @@ internet is down, and produces the statutory books the IRD expects.
 > ✅ = taken from the IRD's published CBMS API spec
 > ⚠️ = not defined in the spec — **confirm against the IRD sandbox before relying on it**
 >
-> Updated after the December 2026 build to match the code (packages use the placeholder scope
-> `@cbms-local` until the npm org is chosen). Where the build chose differently from the first draft,
+> Updated after the December 2026 build to match the code (packages use the npm scope
+> `@nepalkit` and stay private until the first release). Where the build chose differently from the first draft,
 > the section says so.
 
 ## 1. Goals and non-goals
@@ -37,7 +37,7 @@ internet is down, and produces the statutory books the IRD expects.
 ┌──────────────────────────────────────────────────────────────┐
 │  Host app (POS / e-commerce / ERP / your billing software)   │
 │                                                              │
-│   issueInvoice()   ──►  @cbms-local/cbms                     │
+│   issueInvoice()   ──►  @nepalkit/cbms                     │
 │                         ┌────────────────────────────────┐   │
 │                         │ 1. validate + compute buckets  │   │
 │                         │ 2. assign BS date / FY         │   │
@@ -95,8 +95,8 @@ easy to unit-test exhaustively, and it can also run in the browser (e.g. live ta
 ## 4. Public API (what developers see)
 
 ```ts
-import { Cbms } from "@cbms-local/cbms";
-import { mongoAdapter } from "@cbms-local/cbms-adapters/mongodb";
+import { Cbms } from "@nepalkit/cbms";
+import { mongoAdapter } from "@nepalkit/cbms-adapters/mongodb";
 
 const cbms = new Cbms({
   env: "sandbox", // "sandbox" | "live"
@@ -504,7 +504,7 @@ interface CbmsStorage {
 | Adapter  | Notes                                                |
 |-|-|
 | memory   | tests and demos                                      |
-| sqlite   | offline desktop POS (Electron); its own package, `@cbms-local/cbms-adapter-sqlite`, on Node's built-in `node:sqlite` (Node `^22.13.0 \|\| >=23.4.0`) or better-sqlite3; WAL mode; leasing is one `UPDATE ... RETURNING` |
+| sqlite   | offline desktop POS (Electron); its own package, `@nepalkit/cbms-adapter-sqlite`, on Node's built-in `node:sqlite` (Node `^22.13.0 \|\| >=23.4.0`) or better-sqlite3; WAL mode; leasing is one `UPDATE ... RETURNING` |
 | mongodb  | unique compound index; `findOneAndUpdate` for leases and counters |
 | postgres | 14+; `SELECT … FOR UPDATE SKIP LOCKED` for leases; the database must be UTF8 (checked at startup) |
 

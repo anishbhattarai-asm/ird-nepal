@@ -1,4 +1,4 @@
-import type { CbmsClient } from '@cbms-local/cbms-client';
+import type { CbmsClient } from '@nepalkit/cbms-client';
 import type {
   BsCalendar,
   CbmsStorage,
@@ -8,7 +8,7 @@ import type {
   PayloadOptions,
   RateTable,
   ValidationPolicy,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 import type { Logger } from './logger.js';
 
 export interface SyncOptions {

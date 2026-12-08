@@ -1,9 +1,9 @@
-// Uses the built packages the way an app would: import from @cbms-local/cbms, ESM and CJS.
+// Uses the built packages the way an app would: import from @nepalkit/cbms, ESM and CJS.
 import { createRequire } from 'node:module';
-import { Cbms, ValidationError } from '@cbms-local/cbms';
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapter-sqlite';
-import { startMockServer } from '@cbms-local/cbms-mock-server';
+import { Cbms, ValidationError } from '@nepalkit/cbms';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
+import { openSqlite, sqliteAdapter } from '@nepalkit/cbms-adapter-sqlite';
+import { startMockServer } from '@nepalkit/cbms-mock-server';
 
 const server = await startMockServer();
 const cbms = new Cbms({
@@ -56,5 +56,5 @@ if (await import('node:sqlite').then(() => true, () => false)) {
 await server.close();
 
 const require = createRequire(import.meta.url);
-const cjs = require('@cbms-local/cbms');
+const cjs = require('@nepalkit/cbms');
 console.log('CJS', typeof cjs.Cbms, cjs.formatBsDate(cjs.bsDateOf(new Date('2026-12-08T10:00:00+05:45'))));

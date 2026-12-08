@@ -1,4 +1,4 @@
-import { createCbmsClient, type CbmsClient, type SendResult } from '@cbms-local/cbms-client';
+import { createCbmsClient, type CbmsClient, type SendResult } from '@nepalkit/cbms-client';
 import {
   AuthError,
   CbmsError,
@@ -40,7 +40,7 @@ import {
   type OutboxRecord,
   type PrepareContext,
   type RecordPatch,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 import { Emitter, type BacklogReason, type CbmsEvents } from './events.js';
 import { Redactor, redactingLogger, silentLogger, type Logger } from './logger.js';
 import type { CbmsConfig, Health, IssueOptions, NumberParts, PrintResult, SyncOptions, SyncReport, TenantStatus } from './types.js';

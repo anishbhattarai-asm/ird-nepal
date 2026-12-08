@@ -1,6 +1,6 @@
 // Reads the example's settings from environment variables and refuses unsafe combinations.
 
-import { isIrdUrl } from '@cbms-local/cbms';
+import { isIrdUrl } from '@nepalkit/cbms';
 
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 

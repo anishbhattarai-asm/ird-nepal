@@ -13,9 +13,9 @@
     "node": "^22.13.0 || >=23.4.0"
   },
   "dependencies": {
-    "@cbms-local/cbms": "0.0.0",
-    "@cbms-local/cbms-adapter-sqlite": "0.0.0",
-    "@cbms-local/cbms-mock-server": "0.0.0",
+    "@nepalkit/cbms": "0.0.0",
+    "@nepalkit/cbms-adapter-sqlite": "0.0.0",
+    "@nepalkit/cbms-mock-server": "0.0.0",
     "pos-shared": "0.0.0"
   },
   "devDependencies": {

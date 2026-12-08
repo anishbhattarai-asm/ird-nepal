@@ -1,12 +1,12 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { createCbmsClient } from '@cbms-local/cbms-client';
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
-import { run } from '@cbms-local/cbms-cli';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
-import { Cbms, type CbmsConfig } from '@cbms-local/cbms-sync';
+import { createCbmsClient } from '@nepalkit/cbms-client';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
+import { mongoAdapter } from '@nepalkit/cbms-adapters/mongodb';
+import { run } from '@nepalkit/cbms-cli';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
+import { Cbms, type CbmsConfig } from '@nepalkit/cbms-sync';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';

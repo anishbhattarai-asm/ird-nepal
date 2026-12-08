@@ -1,6 +1,7 @@
 # Releasing
 
-Nothing has been published. Every package is `private` and uses the placeholder scope `@cbms-local`.
+Nothing has been published. Every package is `private`, under the npm scope `@nepalkit` (the npm
+org `nepalkit` exists and holds no packages yet).
 
 ## Day to day
 
@@ -21,9 +22,11 @@ but not tested in CI.
 
 ## Before the first publish
 
-1. Choose the npm org, then `node scripts/set-scope.mjs @your-org` and `npm install`.
+1. Scope: done, `@nepalkit`. To change it again, `node scripts/set-scope.mjs @other-org` and
+   `npm install`.
 2. Remove `"private": true` from the nine packages under `packages/` (not from the examples).
-3. Add `repository`, `homepage` and `bugs` to each package.json once the GitHub repository exists.
+3. Add `repository`, `homepage` and `bugs` to each package.json (github.com/anishbhattarai-asm/ird-nepal,
+   private for now).
 4. Decide the publish flow. `.changeset/config.json` has `"stagedPublishing": true` and
    `"access": "public"`, matching npm staged publishing with approval on npmjs.com, as used for
    nepal-pay; set up npm trusted publishing for a release workflow if you want provenance.

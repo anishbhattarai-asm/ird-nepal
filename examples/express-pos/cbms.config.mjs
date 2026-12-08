@@ -7,7 +7,7 @@
 // talks to the POS's built-in mock CBMS on MOCK_PORT, so `cbms sync` only works while the POS runs.
 
 import { MongoClient } from 'mongodb';
-import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+import { mongoAdapter } from '@nepalkit/cbms-adapters/mongodb';
 import { settingsFromEnv } from 'pos-shared/settings';
 
 // The SDK's IRD guard: a URL on an IRD host throws before any request is built, unless CBMS_ALLOW_IRD=1.

@@ -1,4 +1,4 @@
-# @cbms-local/cbms
+# @nepalkit/cbms
 
 The CBMS SDK in one import: everything from `cbms-core`, `cbms-client` and `cbms-sync`. Issue sales
 bills and credit notes for Nepal's IRD Central Billing Monitoring System (CBMS); they are validated,
@@ -6,12 +6,12 @@ frozen and stored first, then sent to the IRD in the background, safely across o
 Unofficial.
 
 ```sh
-npm install @cbms-local/cbms @cbms-local/cbms-adapters
+npm install @nepalkit/cbms @nepalkit/cbms-adapters
 ```
 
 ```ts
-import { Cbms } from '@cbms-local/cbms';
-import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+import { Cbms } from '@nepalkit/cbms';
+import { mongoAdapter } from '@nepalkit/cbms-adapters/mongodb';
 
 const cbms = new Cbms({
   env: 'live',
@@ -33,4 +33,4 @@ cbms.on('synced', (r) => console.log('in CBMS', r.number));
 Node `>=20.19.0`. Start with the [getting started guide](../../docs/getting-started.md); the
 [configuration reference](../../ARCHITECTURE.md#19-configuration-reference) lists every option.
 
-Packages are private under the placeholder scope `@cbms-local` until the npm org is chosen. MIT.
+Private, not published yet. MIT.

@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
-import { Cbms } from '@cbms-local/cbms-sync';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
+import { Cbms } from '@nepalkit/cbms-sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { storageConformance } from '@cbms-local/cbms-adapters/conformance';
+import { storageConformance } from '@nepalkit/cbms-adapters/conformance';
 import { openSqlite, sqliteAdapter, type SqliteDatabase } from '../src/index.js';
 
 // node:sqlite exists unflagged from Node 22.13 / 23.4. On older Node (the engines floor is 20.19)

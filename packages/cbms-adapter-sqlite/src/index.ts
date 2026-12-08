@@ -11,7 +11,7 @@ import {
   type CbmsStorage,
   type SyncState,
   type TenantStats,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 import {
   AUDIT_COLUMNS,
   COLUMNS,
@@ -24,7 +24,7 @@ import {
   recordFromRow,
   recordValues,
   sqliteCodec as codec,
-} from '@cbms-local/cbms-adapters/sql';
+} from '@nepalkit/cbms-adapters/sql';
 
 type Row = Record<string, unknown>;
 

@@ -2,9 +2,9 @@
 // a SQLite file for the bills, the CBMS SDK syncing in the background, and the shared POS service.
 
 import { join } from 'node:path';
-import { Cbms, createCbmsClient } from '@cbms-local/cbms';
-import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapter-sqlite';
-import { startMockServer } from '@cbms-local/cbms-mock-server';
+import { Cbms, createCbmsClient } from '@nepalkit/cbms';
+import { openSqlite, sqliteAdapter } from '@nepalkit/cbms-adapter-sqlite';
+import { startMockServer } from '@nepalkit/cbms-mock-server';
 import { switchableClient } from 'pos-shared/network';
 import { createPosService } from 'pos-shared/service';
 import { settingsFromEnv } from 'pos-shared/settings';
@@ -16,7 +16,7 @@ process.env.CBMS_IRD_GUARD = '1';
  * @param {object} options
  * @param {string} options.dataDir  where pos.db lives (Electron: app.getPath('userData'))
  * @param {Record<string, string | undefined>} [options.env]  settings, as in pos-shared/settings
- * @param {import('@cbms-local/cbms').Logger} [options.logger]
+ * @param {import('@nepalkit/cbms').Logger} [options.logger]
  */
 export async function startPos({ dataDir, env = process.env, logger }) {
   const settings = settingsFromEnv(env);

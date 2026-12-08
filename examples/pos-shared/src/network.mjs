@@ -1,7 +1,7 @@
 // The demo's "internet down" switch: wraps a CBMS client so that, while switched off, every send
 // fails the way an unplugged cable does. Bills then stay PENDING and drain when it is back on.
 
-import { TransientError } from '@cbms-local/cbms';
+import { TransientError } from '@nepalkit/cbms';
 
 export function switchableClient(real, network) {
   const off = async () => ({

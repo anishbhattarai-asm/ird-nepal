@@ -5,19 +5,20 @@ Everything here runs against the mock CBMS on your machine. Nothing is sent to t
 ## 1. Install
 
 ```sh
-npm install @cbms-local/cbms @cbms-local/cbms-adapters
-npm install -D @cbms-local/cbms-mock-server
+npm install @nepalkit/cbms @nepalkit/cbms-adapters
+npm install -D @nepalkit/cbms-mock-server
 ```
 
-Node 20.19 or newer (22 or 24 for production; Node 20 is past end of life). `@cbms-local` is a
-placeholder scope until the packages are published.
+Node 20.19 or newer (22 or 24 for production; Node 20 is past end of life). The packages are
+not on npm yet: until the first release, work inside this repo, where `npm install` at the root
+links them.
 
 ## 2. Issue a bill
 
 ```ts
-import { Cbms } from '@cbms-local/cbms';
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { SPEC_TEST_USER, startMockServer } from '@cbms-local/cbms-mock-server';
+import { Cbms } from '@nepalkit/cbms';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
+import { SPEC_TEST_USER, startMockServer } from '@nepalkit/cbms-mock-server';
 
 const mock = await startMockServer();
 const cbms = new Cbms({

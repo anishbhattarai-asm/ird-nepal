@@ -10,7 +10,7 @@ approval usually looks at ⚠️ (confirm against the current e-billing directiv
 | Audit trail | An append-only entry for every issue, sync, rejection, failure, login failure, retry, resume, print, tamper and credential change. Pass `actor` (who did it) on inputs and calls. `cbms.auditLog(tenantId, recordId)` reads it; `cbms show <id>` prints it. |
 | Reprints marked as copies | `cbms.markPrinted(id)` returns `null` for the first print and `"Copy of original - n"` after. |
 | BS and AD dates on the bill | `formatBillDates(record)`: BS date, AD date and time in Nepal. |
-| Statutory books | `@cbms-local/ird-reports` (see [reports](reports.md)). |
+| Statutory books | `@nepalkit/ird-reports` (see [reports](reports.md)). |
 | Credential changes recorded | `cbms.credentialsChanged(tenantId, actor)` when your app changes a shop's IRD login; the SDK also notices changes by itself while running. |
 
 Numbers look like `INV-83/84-000123`; `config.numbering.format` changes the pattern. The fiscal year

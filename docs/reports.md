@@ -1,13 +1,13 @@
 # Reports
 
-`@cbms-local/ird-reports` builds the books from the SDK's stored bills, and from entries your app
+`@nepalkit/ird-reports` builds the books from the SDK's stored bills, and from entries your app
 passes in for purchases and debit notes. Every report is a `Report` (columns, rows, totals; money in
 paisa) that you can turn into JSON, CSV or XLSX.
 
 ## From the outbox
 
 ```ts
-import { creditNoteBook, salesBook, syncReport } from '@cbms-local/ird-reports';
+import { creditNoteBook, salesBook, syncReport } from '@nepalkit/ird-reports';
 
 const sales = await salesBook(storage, { fiscalYear: '2083.084' });           // whole year
 const mangsir = await salesBook(storage, { fiscalYear: '2083.084', month: 8 }); // one BS month
@@ -25,7 +25,7 @@ const sync = await syncReport(storage, { fiscalYear: '2083.084' });
 ## From your app's data
 
 ```ts
-import { purchaseBook, debitNoteBook } from '@cbms-local/ird-reports';
+import { purchaseBook, debitNoteBook } from '@nepalkit/ird-reports';
 
 const purchases = await purchaseBook(
   [
@@ -46,7 +46,7 @@ pass a whole ledger, an array or an async iterable.
 ## Formats
 
 ```ts
-import { toCsv, toJson, toXlsx } from '@cbms-local/ird-reports';
+import { toCsv, toJson, toXlsx } from '@nepalkit/ird-reports';
 fs.writeFileSync('sales.csv', toCsv(sales));
 fs.writeFileSync('books.xlsx', toXlsx([sales, purchases, credit, sync]));
 ```

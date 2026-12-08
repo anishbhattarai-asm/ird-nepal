@@ -9,7 +9,7 @@ import {
   type CbmsStorage,
   type OutboxRecord,
   type ReturnPayload,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 
 export type ColumnType = 'text' | 'money' | 'count';
 

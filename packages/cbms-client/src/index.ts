@@ -6,7 +6,7 @@ import {
   TransientError,
   type WireBill,
   type WireReturn,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 
 /** The live CBMS host from the IRD's published spec. HTTPS only. */
 export const LIVE_BASE_URL = 'https://cbapi.ird.gov.np';

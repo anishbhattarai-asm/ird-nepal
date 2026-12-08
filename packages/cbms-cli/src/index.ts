@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { createCbmsClient } from '@cbms-local/cbms-client';
+import { createCbmsClient } from '@nepalkit/cbms-client';
 import {
   AuthError,
   CbmsError,
@@ -25,8 +25,8 @@ import {
   type Credentials,
   type OutboxRecord,
   type SyncState,
-} from '@cbms-local/cbms-core';
-import { Cbms, type CbmsConfig, type Logger } from '@cbms-local/cbms-sync';
+} from '@nepalkit/cbms-core';
+import { Cbms, type CbmsConfig, type Logger } from '@nepalkit/cbms-sync';
 
 export interface LoadedConfig {
   config: CbmsConfig;

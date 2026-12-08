@@ -1,4 +1,4 @@
-import { formatRupees, paisaToRupees } from '@cbms-local/cbms-core';
+import { formatRupees, paisaToRupees } from '@nepalkit/cbms-core';
 import type { Cell, Report } from './books.js';
 import { writeXlsx } from './xlsx.js';
 

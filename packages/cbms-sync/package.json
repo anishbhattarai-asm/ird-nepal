@@ -1,5 +1,5 @@
 {
-  "name": "@cbms-local/cbms-sync",
+  "name": "@nepalkit/cbms-sync",
   "version": "0.0.0",
   "private": true,
   "description": "Outbox, sync worker, retries and events for Nepal IRD CBMS (unofficial)",
@@ -42,7 +42,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@cbms-local/cbms-core": "0.0.0",
-    "@cbms-local/cbms-client": "0.0.0"
+    "@nepalkit/cbms-core": "0.0.0",
+    "@nepalkit/cbms-client": "0.0.0"
   }
 }

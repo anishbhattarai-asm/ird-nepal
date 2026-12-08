@@ -1,10 +1,10 @@
-# @cbms-local/cbms-client
+# @nepalkit/cbms-client
 
 A thin client for the IRD CBMS API's two endpoints, `/api/bill` and `/api/billreturn`: one request
 in, one typed result out, never a retry (the sync engine owns those). Unofficial.
 
 ```ts
-import { createCbmsClient } from '@cbms-local/cbms-client';
+import { createCbmsClient } from '@nepalkit/cbms-client';
 
 const client = createCbmsClient({ env: 'sandbox', baseUrl: 'http://127.0.0.1:8080' }); // the mock server
 const result = await client.sendBill(wireBill);
@@ -19,4 +19,4 @@ else console.log(result.error.code); // AUTH, DATA, NEEDS_ORIGINAL or TRANSIENT
 - **IRD guard:** with `CBMS_IRD_GUARD=1` any IRD URL throws before a request is built, unless
   `CBMS_ALLOW_IRD=1`. The repo's tests and examples switch it on.
 
-Node `>=20.19.0`. See [sync and offline](../../docs/sync-and-offline.md). Private, scope `@cbms-local`. MIT.
+Node `>=20.19.0`. See [sync and offline](../../docs/sync-and-offline.md). Private, not published yet. MIT.

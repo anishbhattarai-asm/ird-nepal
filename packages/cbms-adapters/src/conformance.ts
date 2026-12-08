@@ -7,7 +7,7 @@ import {
   type AuditEntry,
   type CbmsStorage,
   type OutboxRecord,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 
 export interface ConformanceCase {
   name: string;

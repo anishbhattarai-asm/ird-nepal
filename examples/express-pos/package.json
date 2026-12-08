@@ -8,9 +8,9 @@
     "start": "node src/server.mjs"
   },
   "dependencies": {
-    "@cbms-local/cbms": "0.0.0",
-    "@cbms-local/cbms-adapters": "0.0.0",
-    "@cbms-local/cbms-mock-server": "0.0.0",
+    "@nepalkit/cbms": "0.0.0",
+    "@nepalkit/cbms-adapters": "0.0.0",
+    "@nepalkit/cbms-mock-server": "0.0.0",
     "express": "^5.3.0",
     "pos-shared": "0.0.0"
   },

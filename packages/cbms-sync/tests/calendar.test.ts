@@ -1,5 +1,5 @@
-import { BsOutOfRangeError, type CalendarStatus } from '@cbms-local/cbms-core';
-import { startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
+import { BsOutOfRangeError, type CalendarStatus } from '@nepalkit/cbms-core';
+import { startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Logger } from '../src/logger.js';
 import { harness, invoice } from './helpers.js';

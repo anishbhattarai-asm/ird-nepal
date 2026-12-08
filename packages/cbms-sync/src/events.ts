@@ -1,4 +1,4 @@
-import type { AuthError, CalendarStatus, CbmsError, OutboxRecord, TransientError } from '@cbms-local/cbms-core';
+import type { AuthError, CalendarStatus, CbmsError, OutboxRecord, TransientError } from '@nepalkit/cbms-core';
 import type { TenantStatus } from './types.js';
 
 export interface CbmsEvents {

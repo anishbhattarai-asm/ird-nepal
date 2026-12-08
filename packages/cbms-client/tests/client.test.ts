@@ -1,5 +1,5 @@
-import { AuthError, ConfigError, DataError, NeedsOriginalError, TransientError, prepareInvoice, toWireBill, toWireReturn, type WireReturn } from '@cbms-local/cbms-core';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
+import { AuthError, ConfigError, DataError, NeedsOriginalError, TransientError, prepareInvoice, toWireBill, toWireReturn, type WireReturn } from '@nepalkit/cbms-core';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';

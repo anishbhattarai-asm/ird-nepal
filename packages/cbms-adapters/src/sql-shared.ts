@@ -2,7 +2,7 @@
 // Every field that can change after insert has its own column, so updates are plain column sets
 // and the queue can be queried and indexed. The frozen payload and lines are stored as JSON.
 
-import { IMMUTABLE_FIELDS, type AuditEntry, type OutboxRecord, type RecordPatch } from '@cbms-local/cbms-core';
+import { IMMUTABLE_FIELDS, type AuditEntry, type OutboxRecord, type RecordPatch } from '@nepalkit/cbms-core';
 
 export type FieldType = 'text' | 'int' | 'bigint' | 'json' | 'time';
 

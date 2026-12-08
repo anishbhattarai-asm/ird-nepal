@@ -1,7 +1,7 @@
-import { memoryAdapter, type MemoryStorage } from '@cbms-local/cbms-adapters/memory';
-import type { CbmsClient } from '@cbms-local/cbms-client';
-import { TransientError, type CbmsStorage, type Credentials } from '@cbms-local/cbms-core';
-import { SPEC_TEST_USER, type MockServer } from '@cbms-local/cbms-mock-server';
+import { memoryAdapter, type MemoryStorage } from '@nepalkit/cbms-adapters/memory';
+import type { CbmsClient } from '@nepalkit/cbms-client';
+import { TransientError, type CbmsStorage, type Credentials } from '@nepalkit/cbms-core';
+import { SPEC_TEST_USER, type MockServer } from '@nepalkit/cbms-mock-server';
 import { Cbms } from '../src/cbms.js';
 import type { CbmsConfig } from '../src/types.js';
 

@@ -1,4 +1,4 @@
-# @cbms-local/cbms-core
+# @nepalkit/cbms-core
 
 The pure logic of the CBMS SDK: no network, no database, so it also runs in a browser (for a live
 tax preview in a POS screen). Its only dependency is zod. Unofficial.
@@ -16,10 +16,10 @@ tax preview in a POS screen). Its only dependency is zod. Unofficial.
 - **The storage contract** (`CbmsStorage`) adapters implement, and the typed errors.
 
 ```ts
-import { computeInvoice, DEFAULT_RATES, rateFor, formatRupees } from '@cbms-local/cbms-core';
+import { computeInvoice, DEFAULT_RATES, rateFor, formatRupees } from '@nepalkit/cbms-core';
 
 const c = computeInvoice([{ name: 'Rice', qty: 2, unitPrice: 2500_00, tax: 'VAT' }], 0, rateFor(DEFAULT_RATES, '2026-12-08'));
 formatRupees(c.grandTotal); // "5650.00"
 ```
 
-Node `>=20.19.0`. See the [docs](../../docs/README.md). Private, placeholder scope `@cbms-local`. MIT.
+Node `>=20.19.0`. See the [docs](../../docs/README.md). Private, not published yet. MIT.

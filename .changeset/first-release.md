@@ -1,13 +1,13 @@
 ---
-"@cbms-local/cbms-core": minor
-"@cbms-local/cbms-client": minor
-"@cbms-local/cbms-mock-server": minor
-"@cbms-local/cbms-adapters": minor
-"@cbms-local/cbms-adapter-sqlite": minor
-"@cbms-local/cbms-sync": minor
-"@cbms-local/cbms": minor
-"@cbms-local/ird-reports": minor
-"@cbms-local/cbms-cli": minor
+"@nepalkit/cbms-core": minor
+"@nepalkit/cbms-client": minor
+"@nepalkit/cbms-mock-server": minor
+"@nepalkit/cbms-adapters": minor
+"@nepalkit/cbms-adapter-sqlite": minor
+"@nepalkit/cbms-sync": minor
+"@nepalkit/cbms": minor
+"@nepalkit/ird-reports": minor
+"@nepalkit/cbms-cli": minor
 ---
 
 First release: issue bills and credit notes, store them first and sync them to the IRD CBMS in the

@@ -113,7 +113,7 @@ export interface TenantStats {
 
 /**
  * Where bills live. Implementations must pass the conformance suite in
- * `@cbms-local/cbms-adapters/conformance`. There is no delete on purpose: bills are never deleted.
+ * `@nepalkit/cbms-adapters/conformance`. There is no delete on purpose: bills are never deleted.
  */
 export interface CbmsStorage {
   /** Must enforce one record per (tenantId, kind, fiscalYear, number); throw DuplicateNumberError otherwise. */

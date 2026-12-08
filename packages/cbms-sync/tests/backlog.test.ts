@@ -1,5 +1,5 @@
-import { createCbmsClient } from '@cbms-local/cbms-client';
-import { startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
+import { createCbmsClient } from '@nepalkit/cbms-client';
+import { startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { BacklogReason } from '../src/events.js';
 import type { TenantStatus } from '../src/types.js';

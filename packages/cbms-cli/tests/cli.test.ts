@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
-import { memoryAdapter, type MemoryStorage } from '@cbms-local/cbms-adapters/memory';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
-import { Cbms, type CbmsConfig } from '@cbms-local/cbms-sync';
+import { memoryAdapter, type MemoryStorage } from '@nepalkit/cbms-adapters/memory';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
+import { Cbms, type CbmsConfig } from '@nepalkit/cbms-sync';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { run, type CliIo } from '../src/index.js';
 

@@ -1,3 +1,3 @@
-export * from '@cbms-local/cbms-core';
-export * from '@cbms-local/cbms-client';
-export * from '@cbms-local/cbms-sync';
+export * from '@nepalkit/cbms-core';
+export * from '@nepalkit/cbms-client';
+export * from '@nepalkit/cbms-sync';

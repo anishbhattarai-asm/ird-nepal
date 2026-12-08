@@ -1,4 +1,4 @@
-import { ValidationError } from '@cbms-local/cbms-core';
+import { ValidationError } from '@nepalkit/cbms-core';
 import { describe, expect, it } from 'vitest';
 import { toCsv, toJson, toXlsx } from '../src/formats.js';
 import { debitNoteBook, purchaseBook, type DebitNoteEntry, type PurchaseEntry } from '../src/purchases.js';

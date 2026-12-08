@@ -32,24 +32,24 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 
 | Package | What |
 |:-|:-|
-| `@cbms-local/cbms` | Everything below in one import |
-| `@cbms-local/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
-| `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
-| `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
-| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
-| `@cbms-local/cbms-adapter-sqlite` | SQLite storage on Node's built-in `node:sqlite` |
-| `@cbms-local/ird-reports` | Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX |
-| `@cbms-local/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
-| `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
+| `@nepalkit/cbms` | Everything below in one import |
+| `@nepalkit/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
+| `@nepalkit/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
+| `@nepalkit/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
+| `@nepalkit/cbms-adapters` | `/memory`, `/mongodb`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
+| `@nepalkit/cbms-adapter-sqlite` | SQLite storage on Node's built-in `node:sqlite` |
+| `@nepalkit/ird-reports` | Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX |
+| `@nepalkit/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
+| `@nepalkit/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
-All are `private`. `@cbms-local` is a placeholder until the npm org is chosen; switch everything with
-`node scripts/set-scope.mjs @your-org` and then `npm install`.
+All are `private` under the npm scope `@nepalkit` and nothing is published yet; see
+[releasing](docs/releasing.md).
 
 ## Use
 
 ```ts
-import { Cbms } from '@cbms-local/cbms';
-import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+import { Cbms } from '@nepalkit/cbms';
+import { mongoAdapter } from '@nepalkit/cbms-adapters/mongodb';
 
 const cbms = new Cbms({
   env: 'live',
@@ -88,7 +88,7 @@ Everything after storing (network, IRD errors) is the worker's job and shows up 
 |:-|:-|:-|
 | `/memory` | Tests and demos | Lost on restart |
 | `/mongodb` | Node/Express apps on MongoDB | Unique index; leases with `findOneAndUpdate` |
-| `@cbms-local/cbms-adapter-sqlite` | Offline desktop POS (Electron), one shop | Its own package because it needs a newer Node (below). `openSqlite(file)` uses Node's built-in `node:sqlite` (WAL); a better-sqlite3 Database also works. Leasing is one `UPDATE ... RETURNING`, safe across connections |
+| `@nepalkit/cbms-adapter-sqlite` | Offline desktop POS (Electron), one shop | Its own package because it needs a newer Node (below). `openSqlite(file)` uses Node's built-in `node:sqlite` (WAL); a better-sqlite3 Database also works. Leasing is one `UPDATE ... RETURNING`, safe across connections |
 | `/postgres` | Servers, SaaS with many shops | Postgres 14+, a `pg` Pool. Leases with `FOR UPDATE SKIP LOCKED`. The database must be UTF8 (checked at startup) |
 
 All four pass the same conformance suite ([conformance.ts](packages/cbms-adapters/src/conformance.ts)).
@@ -96,11 +96,11 @@ The SQL adapters keep every field that changes after issue in its own column and
 as JSON, and their triggers refuse `DELETE` on bills and any change to audit entries, even from raw SQL.
 
 ```ts
-import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapter-sqlite';
+import { openSqlite, sqliteAdapter } from '@nepalkit/cbms-adapter-sqlite';
 const storage = sqliteAdapter({ database: await openSqlite('shop.db') });
 
 import pg from 'pg';
-import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
+import { postgresAdapter } from '@nepalkit/cbms-adapters/postgres';
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 pool.on('error', (err) => log.warn(err)); // pg raises this when the server drops an idle connection; unhandled, it crashes Node
 const storage = postgresAdapter({ pool });
@@ -109,7 +109,7 @@ const storage = postgresAdapter({ pool });
 ## Reports
 
 ```ts
-import { creditNoteBook, salesBook, syncReport, toCsv, toJson, toXlsx } from '@cbms-local/ird-reports';
+import { creditNoteBook, salesBook, syncReport, toCsv, toJson, toXlsx } from '@nepalkit/ird-reports';
 
 const sales = await salesBook(storage, { fiscalYear: '2083.084', month: 8 }); // month optional (BS, 8 = Mangsir)
 fs.writeFileSync('sales.csv', toCsv(sales));
@@ -168,7 +168,7 @@ whose default export is the `Cbms` config, plus an optional `close` export:
 ```js
 // cbms.config.mjs
 import { MongoClient } from 'mongodb';
-import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+import { mongoAdapter } from '@nepalkit/cbms-adapters/mongodb';
 const client = await MongoClient.connect(process.env.MONGO_URL);
 export default { env: 'live', storage: mongoAdapter({ db: client.db('shop') }), credentials: (t) => vault.get(t) };
 export const close = () => client.close();
@@ -283,7 +283,7 @@ draft. The ones most likely to matter:
 | Package | `engines.node` |
 |:-|:-|
 | Every package except the one below | `>=20.19.0` |
-| `@cbms-local/cbms-adapter-sqlite` | `^22.13.0 \|\| >=23.4.0`: `node:sqlite` needs no flag from 22.13.0 and 23.4.0 (added behind `--experimental-sqlite` in 22.5.0) |
+| `@nepalkit/cbms-adapter-sqlite` | `^22.13.0 \|\| >=23.4.0`: `node:sqlite` needs no flag from 22.13.0 and 23.4.0 (added behind `--experimental-sqlite` in 22.5.0) |
 
 Node 18 is not supported. 20.19 is the floor because the MongoDB driver 7 needs it. Node 20 itself
 reached end of life on 2026-04-30, so prefer 22 or 24 for production. On a Node without

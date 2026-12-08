@@ -13,7 +13,7 @@ import {
   type OutboxRecord,
   type RecordKind,
   type TenantStats,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 
 export interface MemoryStorage extends CbmsStorage {
   /** Copies of every record, oldest first. For tests and demos. */

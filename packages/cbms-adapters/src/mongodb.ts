@@ -13,7 +13,7 @@ import {
   type OutboxRecord,
   type SyncState,
   type TenantStats,
-} from '@cbms-local/cbms-core';
+} from '@nepalkit/cbms-core';
 
 export interface MongoAdapterOptions {
   db: Db;

@@ -26,7 +26,7 @@ if (send && !/^https:\/\//.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)/.t
 }
 
 // Today in Nepal, as BS. Hardcoded for the spike: update before running on another day,
-// or take it from the SDK: node -e "import('@cbms-local/cbms').then(m=>console.log(m.formatBsDate(m.bsDateOf(new Date()))))"
+// or take it from the SDK: node -e "import('@nepalkit/cbms').then(m=>console.log(m.formatBsDate(m.bsDateOf(new Date()))))"
 const BS_TODAY = process.env.CBMS_BS_DATE ?? '2083.08.22';
 const FY = process.env.CBMS_FY ?? '2083.084';
 const run = Date.now().toString(36).toUpperCase();

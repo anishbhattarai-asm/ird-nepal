@@ -1,4 +1,4 @@
-import { createCbmsClient, type CbmsClient } from '@cbms-local/cbms-client';
+import { createCbmsClient, type CbmsClient } from '@nepalkit/cbms-client';
 import {
   ConfigError,
   DuplicateNumberError,
@@ -6,8 +6,8 @@ import {
   TransientError,
   ValidationError,
   type OutboxRecord,
-} from '@cbms-local/cbms-core';
-import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
+} from '@nepalkit/cbms-core';
+import { SPEC_TEST_USER, startMockServer, type MockServer } from '@nepalkit/cbms-mock-server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Cbms } from '../src/cbms.js';
 import { collect, creditNote, harness, invoice, waitFor } from './helpers.js';

@@ -5,9 +5,9 @@
 //   npm start -w express-pos
 //   open http://localhost:3000
 
-import { Cbms, createCbmsClient } from '@cbms-local/cbms';
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
-import { startMockServer } from '@cbms-local/cbms-mock-server';
+import { Cbms, createCbmsClient } from '@nepalkit/cbms';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
+import { startMockServer } from '@nepalkit/cbms-mock-server';
 import { createApp } from './app.mjs';
 import { switchableClient } from 'pos-shared/network';
 import { settingsFromEnv } from 'pos-shared/settings';
@@ -41,7 +41,7 @@ let storage;
 let mongo;
 if (settings.mongoUrl) {
   const { MongoClient } = await import('mongodb');
-  const { mongoAdapter } = await import('@cbms-local/cbms-adapters/mongodb');
+  const { mongoAdapter } = await import('@nepalkit/cbms-adapters/mongodb');
   mongo = await MongoClient.connect(settings.mongoUrl);
   storage = mongoAdapter({ db: mongo.db(settings.mongoDb) });
   await storage.ensureIndexes();

@@ -4,7 +4,7 @@
 // Amounts in requests are paisa (integers); responses show rupees as text, e.g. "5650.00".
 
 import { fileURLToPath } from 'node:url';
-import { bsDateOf, fiscalYearOf, formatBillDates, formatRupees, isCbmsError } from '@cbms-local/cbms';
+import { bsDateOf, fiscalYearOf, formatBillDates, formatRupees, isCbmsError } from '@nepalkit/cbms';
 
 /** Folder with index.html and pos.js. */
 export const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -54,8 +54,8 @@ class NotFound extends Error {}
 
 /**
  * @param {object} options
- * @param {import('@cbms-local/cbms').Cbms} options.cbms
- * @param {import('@cbms-local/cbms').CbmsStorage} options.storage  for listing recent bills
+ * @param {import('@nepalkit/cbms').Cbms} options.cbms
+ * @param {import('@nepalkit/cbms').CbmsStorage} options.storage  for listing recent bills
  * @param {string} options.sellerPan  printed on the bill
  * @param {string} [options.shopName]
  * @param {{ online: boolean }} [options.network]  demo switch to simulate the internet going down

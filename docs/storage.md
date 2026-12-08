@@ -4,10 +4,10 @@
 
 | Adapter | Use for | Needs |
 |:-|:-|:-|
-| `@cbms-local/cbms-adapters/memory` | tests and demos | nothing; lost on restart |
-| `@cbms-local/cbms-adapters/mongodb` | Node apps on MongoDB | `mongodb` driver 6+; Node 20.19+ for driver 7 |
-| `@cbms-local/cbms-adapters/postgres` | servers, SaaS with many shops | `pg`, Postgres 14+, a UTF8 database |
-| `@cbms-local/cbms-adapter-sqlite` | an offline desktop POS, a one-shop server | Node `^22.13.0 \|\| >=23.4.0`, or better-sqlite3 |
+| `@nepalkit/cbms-adapters/memory` | tests and demos | nothing; lost on restart |
+| `@nepalkit/cbms-adapters/mongodb` | Node apps on MongoDB | `mongodb` driver 6+; Node 20.19+ for driver 7 |
+| `@nepalkit/cbms-adapters/postgres` | servers, SaaS with many shops | `pg`, Postgres 14+, a UTF8 database |
+| `@nepalkit/cbms-adapter-sqlite` | an offline desktop POS, a one-shop server | Node `^22.13.0 \|\| >=23.4.0`, or better-sqlite3 |
 
 All four pass the same conformance suite, so behaviour does not change with the database.
 
@@ -37,10 +37,10 @@ any change to audit entries, even from raw SQL. Bills are never deleted.
 
 ## Writing your own adapter
 
-Implement `CbmsStorage` from `@cbms-local/cbms-core` and run the shared suite in your tests:
+Implement `CbmsStorage` from `@nepalkit/cbms-core` and run the shared suite in your tests:
 
 ```ts
-import { storageConformance } from '@cbms-local/cbms-adapters/conformance';
+import { storageConformance } from '@nepalkit/cbms-adapters/conformance';
 for (const c of storageConformance(() => myAdapter())) it(c.name, c.run);
 ```
 

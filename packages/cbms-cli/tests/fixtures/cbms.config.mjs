@@ -1,5 +1,5 @@
 // A config module like the one an app would write, for the CLI tests.
-import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
+import { memoryAdapter } from '@nepalkit/cbms-adapters/memory';
 
 export default async function config() {
   return {

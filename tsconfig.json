@@ -3,19 +3,19 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "@cbms-local/cbms-core": ["./packages/cbms-core/src/index.ts"],
-      "@cbms-local/cbms-client": ["./packages/cbms-client/src/index.ts"],
-      "@cbms-local/cbms-mock-server": ["./packages/cbms-mock-server/src/index.ts"],
-      "@cbms-local/cbms-adapters/memory": ["./packages/cbms-adapters/src/memory.ts"],
-      "@cbms-local/cbms-adapters/mongodb": ["./packages/cbms-adapters/src/mongodb.ts"],
-      "@cbms-local/cbms-adapters/sql": ["./packages/cbms-adapters/src/sql-shared.ts"],
-      "@cbms-local/cbms-adapter-sqlite": ["./packages/cbms-adapter-sqlite/src/index.ts"],
-      "@cbms-local/cbms-adapters/postgres": ["./packages/cbms-adapters/src/postgres.ts"],
-      "@cbms-local/cbms-adapters/conformance": ["./packages/cbms-adapters/src/conformance.ts"],
-      "@cbms-local/cbms-sync": ["./packages/cbms-sync/src/index.ts"],
-      "@cbms-local/cbms": ["./packages/cbms/src/index.ts"],
-      "@cbms-local/cbms-cli": ["./packages/cbms-cli/src/index.ts"],
-      "@cbms-local/ird-reports": ["./packages/ird-reports/src/index.ts"]
+      "@nepalkit/cbms-core": ["./packages/cbms-core/src/index.ts"],
+      "@nepalkit/cbms-client": ["./packages/cbms-client/src/index.ts"],
+      "@nepalkit/cbms-mock-server": ["./packages/cbms-mock-server/src/index.ts"],
+      "@nepalkit/cbms-adapters/memory": ["./packages/cbms-adapters/src/memory.ts"],
+      "@nepalkit/cbms-adapters/mongodb": ["./packages/cbms-adapters/src/mongodb.ts"],
+      "@nepalkit/cbms-adapters/sql": ["./packages/cbms-adapters/src/sql-shared.ts"],
+      "@nepalkit/cbms-adapter-sqlite": ["./packages/cbms-adapter-sqlite/src/index.ts"],
+      "@nepalkit/cbms-adapters/postgres": ["./packages/cbms-adapters/src/postgres.ts"],
+      "@nepalkit/cbms-adapters/conformance": ["./packages/cbms-adapters/src/conformance.ts"],
+      "@nepalkit/cbms-sync": ["./packages/cbms-sync/src/index.ts"],
+      "@nepalkit/cbms": ["./packages/cbms/src/index.ts"],
+      "@nepalkit/cbms-cli": ["./packages/cbms-cli/src/index.ts"],
+      "@nepalkit/ird-reports": ["./packages/ird-reports/src/index.ts"]
     }
   },
   "include": ["packages/*/src", "packages/*/tests", "examples/*/tests", "vitest.config.ts", "vitest.setup.ts"]

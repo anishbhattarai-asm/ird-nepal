@@ -1,4 +1,4 @@
-# @cbms-local/cbms-cli
+# @nepalkit/cbms-cli
 
 The `cbms` command, for the people who run a CBMS integration. Unofficial.
 
@@ -23,4 +23,4 @@ code 100 means a wrong login, 105 (or 101) means the login worked and nothing wa
 checks on the IRD side is unconfirmed until the sandbox spike (M0), so any non-local URL needs
 `--confirm-remote`.
 
-Node `>=20.19.0`. Private, scope `@cbms-local`. MIT.
+Node `>=20.19.0`. Private, not published yet. MIT.

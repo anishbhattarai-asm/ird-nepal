@@ -1,10 +1,10 @@
-# @cbms-local/cbms-adapter-sqlite
+# @nepalkit/cbms-adapter-sqlite
 
 SQLite storage for the CBMS SDK, on Node's built-in `node:sqlite`: no native module to build. For an
 offline desktop POS (Electron) or a single-server shop. Unofficial.
 
 ```ts
-import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapter-sqlite';
+import { openSqlite, sqliteAdapter } from '@nepalkit/cbms-adapter-sqlite';
 
 const storage = sqliteAdapter({ database: await openSqlite('shop.db') }); // WAL mode, busy timeout
 ```
@@ -18,4 +18,4 @@ const storage = sqliteAdapter({ database: await openSqlite('shop.db') }); // WAL
 - Triggers refuse `DELETE` on bills and any change to audit entries, even from raw SQL.
 
 See [storage](../../docs/storage.md) and the [Electron example](../../examples/electron-offline-pos).
-Private, scope `@cbms-local`. MIT.
+Private, not published yet. MIT.
