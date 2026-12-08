@@ -3,6 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "description": "Pure logic for Nepal IRD CBMS: money, tax buckets, BS dates, validation and payload mapping (unofficial)",
+  "keywords": [
+    "nepal",
+    "ird",
+    "cbms",
+    "vat",
+    "e-billing",
+    "invoice",
+    "bikram-sambat",
+    "pos"
+  ],
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",

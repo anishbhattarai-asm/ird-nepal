@@ -1,0 +1,32 @@
+# Releasing
+
+Nothing has been published. Every package is `private` and uses the placeholder scope `@cbms-local`.
+
+## Day to day
+
+```sh
+npx changeset              # after a change users will notice: pick packages and patch/minor/major
+npm run version-packages   # turns pending changesets into versions and CHANGELOG entries
+```
+
+Packages version independently; the examples are ignored. `.changeset/first-release.md` already takes
+every package to 0.1.0.
+
+## Checks
+
+GitHub Actions ([.github/workflows/check.yml](../.github/workflows/check.yml)) runs `npm run check`
+(typecheck, all tests, build, a smoke test of the built packages) on Node 20 and 22 for every push to
+`main` and every pull request. On Node 20 the SQLite tests skip themselves (no `node:sqlite`).
+
+## Before the first publish
+
+1. Choose the npm org, then `node scripts/set-scope.mjs @your-org` and `npm install`.
+2. Remove `"private": true` from the nine packages under `packages/` (not from the examples).
+3. Add `repository`, `homepage` and `bugs` to each package.json once the GitHub repository exists.
+4. Decide the publish flow. `.changeset/config.json` has `"stagedPublishing": true` and
+   `"access": "public"`, matching npm staged publishing with approval on npmjs.com, as used for
+   nepal-pay; set up npm trusted publishing for a release workflow if you want provenance.
+5. `npm run check`, then `npm run version-packages`, review the versions and CHANGELOGs, commit.
+6. `npx changeset publish` (or the release workflow), then tag.
+
+Hold the first release until the M0 sandbox probes have confirmed the ⚠️ defaults.

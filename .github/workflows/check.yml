@@ -1,0 +1,37 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    env:
+      # The tests never open an Electron window; skip its 100 MB binary.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          check-latest: true # newest patch, even before the runner image has it
+          cache: npm
+      - run: npm ci
+      # Typecheck, all tests (the IRD guard is on in every test; MongoDB and Postgres run locally),
+      # build, and a smoke test of the built packages. On Node 20 the SQLite tests skip themselves.
+      - run: npm run check

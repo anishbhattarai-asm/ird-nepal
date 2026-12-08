@@ -3,6 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "description": "Command line tool for the CBMS SDK: test a login, check sync status, retry and resume (unofficial)",
+  "keywords": [
+    "nepal",
+    "ird",
+    "cbms",
+    "vat",
+    "e-billing",
+    "invoice",
+    "bikram-sambat",
+    "pos",
+    "cli"
+  ],
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",

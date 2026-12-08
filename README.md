@@ -4,8 +4,8 @@ TypeScript SDK for Nepal's IRD Central Billing Monitoring System (CBMS). Unoffic
 It sends every sales invoice and credit note to the IRD, keeps them safe while the internet
 is down, and never blocks the shop: bills are validated, frozen and stored first, then synced.
 
-Design: [ARCHITECTURE.md](ARCHITECTURE.md). This README covers what is built and where the
-build differs from that doc.
+Documentation: [docs/](docs/README.md) (start with [getting started](docs/getting-started.md)), a
+[नेपाली सारांश](docs/ne.md), a README in each package, and the design in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Status
 
@@ -18,7 +18,7 @@ build differs from that doc.
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
 | M6 SQLite + Postgres adapters, Electron offline example | Done: both adapters pass the shared storage suite; the Electron example is tested under Node, its window not run here |
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
-| M7 release | Not started |
+| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets, CI on Node 20 and 22 ([releasing](docs/releasing.md)) |
 
 287 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against

@@ -3,6 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "description": "Fake IRD CBMS server that can return every response code, for tests (unofficial)",
+  "keywords": [
+    "nepal",
+    "ird",
+    "cbms",
+    "vat",
+    "e-billing",
+    "invoice",
+    "bikram-sambat",
+    "pos"
+  ],
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",

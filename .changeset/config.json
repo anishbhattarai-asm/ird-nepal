@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["pos-shared", "express-pos", "electron-offline-pos"],
+  "privatePackages": { "version": true, "tag": false },
+  "stagedPublishing": true,
+  "format": false
+}

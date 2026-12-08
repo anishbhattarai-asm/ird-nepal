@@ -3,6 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "description": "Thin HTTP client for the Nepal IRD CBMS bill and bill return endpoints (unofficial)",
+  "keywords": [
+    "nepal",
+    "ird",
+    "cbms",
+    "vat",
+    "e-billing",
+    "invoice",
+    "bikram-sambat",
+    "pos"
+  ],
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",

@@ -3,6 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "description": "Nepal IRD CBMS SDK: issue bills and credit notes, sync them to the IRD in the background (unofficial)",
+  "keywords": [
+    "nepal",
+    "ird",
+    "cbms",
+    "vat",
+    "e-billing",
+    "invoice",
+    "bikram-sambat",
+    "pos"
+  ],
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",

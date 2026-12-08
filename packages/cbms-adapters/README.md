@@ -1,0 +1,31 @@
+# @cbms-local/cbms-adapters
+
+Storage for the CBMS SDK, and the conformance suite every adapter must pass. Unofficial.
+
+| Import | For |
+|:-|:-|
+| `@cbms-local/cbms-adapters/memory` | Tests and demos (lost on restart) |
+| `@cbms-local/cbms-adapters/mongodb` | Apps on MongoDB (driver 6 or 7, an optional peer dependency) |
+| `@cbms-local/cbms-adapters/postgres` | Servers and SaaS on Postgres 14+ with a `pg` Pool (optional peer dependency) |
+| `@cbms-local/cbms-adapters/conformance` | `storageConformance(make)`: the shared test cases, for your own adapter |
+
+SQLite is a separate package, [`@cbms-local/cbms-adapter-sqlite`](../cbms-adapter-sqlite), because it
+needs a newer Node.
+
+```ts
+import pg from 'pg';
+import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
+
+const storage = postgresAdapter({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });
+await storage.ensureSchema(); // optional: fail fast at startup
+```
+
+- Unique bill numbers per tenant, kind and fiscal year, enforced by the database.
+- Leases: MongoDB `findOneAndUpdate`, Postgres `FOR UPDATE SKIP LOCKED`. Optimistic versions on every update.
+- Postgres refuses `DELETE` on bills and any change to audit entries with triggers, and must be UTF8
+  (checked at startup) so Nepali text fits.
+
+Write your own adapter by implementing `CbmsStorage` (from `@cbms-local/cbms-core`) and running
+`storageConformance` in your tests; see [storage](../../docs/storage.md).
+
+Node `>=20.19.0` (the MongoDB driver 7 needs 20.19). Private, scope `@cbms-local`. MIT.
