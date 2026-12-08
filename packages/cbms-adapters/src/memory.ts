@@ -30,6 +30,7 @@ export function memoryAdapter(): MemoryStorage {
   const records = new Map<string, OutboxRecord>();
   const numbers = new Set<string>();
   const audit: AuditEntry[] = [];
+  const counters = new Map<string, number>();
 
   const uniqueKey = (r: Pick<OutboxRecord, 'tenantId' | 'kind' | 'fiscalYear' | 'number'>) =>
     JSON.stringify([r.tenantId, r.kind, r.fiscalYear, r.number]);
@@ -141,6 +142,13 @@ export function memoryAdapter(): MemoryStorage {
         .filter((e) => e.tenantId === tenantId && (recordId === undefined || e.recordId === recordId))
         .sort((a, b) => a.at.getTime() - b.at.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       for (const e of rows) yield copy(e);
+    },
+
+    async nextSequence(tenantId, key) {
+      const id = JSON.stringify([tenantId, key]);
+      const value = (counters.get(id) ?? 0) + 1;
+      counters.set(id, value);
+      return value;
     },
 
     all() {

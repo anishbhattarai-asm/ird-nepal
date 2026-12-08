@@ -42,6 +42,8 @@ export interface SyncOptions {
    * This is what catches bills stuck offline, since a send with no response is not counted as an attempt.
    */
   backlogAgeMs?: number;
+  /** How often to look at a paused tenant's credentials for a change. Default 60000. */
+  credentialsCheckMs?: number;
 }
 
 export interface CbmsConfig {
@@ -61,6 +63,8 @@ export interface CbmsConfig {
   calendar?: BsCalendar | { extraYears: ExtraBsYears };
   /** Start warning (`calendarExpiring` event and a log line) this many days before the calendar ends. Default 60. */
   calendarWarningDays?: number;
+  /** Bill numbers from `numbering.next()` and `issueInvoice(input, { series })`. */
+  numbering?: { format?: (parts: NumberParts) => string };
   policy?: ValidationPolicy;
   payload?: PayloadOptions;
   /** See CbmsClientOptions.returnCode101. */
@@ -110,4 +114,19 @@ export interface PrintResult {
   printCount: number;
   /** null on the first print; "Copy of original - n" on reprints. */
   label: string | null;
+}
+
+export interface NumberParts {
+  series: string;
+  fiscalYear: string;
+  /** 1, 2, 3, ... per tenant, series and fiscal year. */
+  sequence: number;
+}
+
+export interface IssueOptions {
+  /**
+   * Number the bill from this series (e.g. "INV") instead of passing invoiceNumber /
+   * creditNoteNumber. The number is taken only after the bill passes validation.
+   */
+  series?: string;
 }

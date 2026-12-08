@@ -14,16 +14,6 @@ const STATUS_BY_CODE = {
   NOT_FOUND: 404,
 };
 
-/** Bill numbers for the demo. A real POS needs a gap-free series per fiscal year. */
-function numberSeries(prefix) {
-  let last = 0;
-  return () => {
-    const now = Math.max(Date.now(), last + 1);
-    last = now;
-    return `${prefix}-${now.toString(36).toUpperCase()}`;
-  };
-}
-
 /** What the front end shows for a stored bill or credit note. */
 export function billView(record) {
   return {
@@ -66,8 +56,6 @@ export function billView(record) {
  */
 export function createApp({ cbms, storage, sellerPan, shopName = 'Example Shop', network, tenantId = 'default' }) {
   const app = express();
-  const nextInvoice = numberSeries('INV');
-  const nextCreditNote = numberSeries('CN');
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
@@ -84,15 +72,14 @@ export function createApp({ cbms, storage, sellerPan, shopName = 'Example Shop',
   };
 
   // Only known fields are passed on: the SDK refuses unknown ones, so typos cannot slip through.
+  // Without an invoiceNumber the bill is numbered from the INV series (INV-83/84-000001, ...),
+  // one sequence per fiscal year, taken only after the bill passes validation.
   app.post('/api/invoices', async (req, res) => {
     const { invoiceNumber, buyer, lines, discount } = req.body ?? {};
-    const record = await cbms.issueInvoice({
-      invoiceNumber: invoiceNumber || nextInvoice(),
-      issuedAt: new Date(),
-      buyer,
-      lines,
-      ...(discount ? { discount } : {}),
-    });
+    const input = { issuedAt: new Date(), buyer, lines, ...(discount ? { discount } : {}) };
+    const record = invoiceNumber
+      ? await cbms.issueInvoice({ ...input, invoiceNumber })
+      : await cbms.issueInvoice(input, { series: 'INV' });
     res.status(201).json(billView(record));
   });
 
@@ -102,8 +89,7 @@ export function createApp({ cbms, storage, sellerPan, shopName = 'Example Shop',
     const original = await found(req.params.id);
     const { reason, lines, creditNoteNumber } = req.body ?? {};
     const wholeBill = !lines;
-    const record = await cbms.issueCreditNote({
-      creditNoteNumber: creditNoteNumber || nextCreditNote(),
+    const note = {
       refInvoiceNumber: original.number,
       refFiscalYear: original.fiscalYear,
       reason,
@@ -121,7 +107,10 @@ export function createApp({ cbms, storage, sellerPan, shopName = 'Example Shop',
       ...(wholeBill && original.lines.some((l) => l.invoiceDiscount)
         ? { discount: original.lines.reduce((a, l) => a + l.invoiceDiscount, 0) }
         : {}),
-    });
+    };
+    const record = creditNoteNumber
+      ? await cbms.issueCreditNote({ ...note, creditNoteNumber })
+      : await cbms.issueCreditNote(note, { series: 'CN' });
     res.status(201).json(billView(record));
   });
 

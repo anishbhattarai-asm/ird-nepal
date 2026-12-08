@@ -21,6 +21,8 @@ export interface CbmsEvents {
    * backlogThreshold unsynced. Repeats every backlogAgeMs while it lasts.
    */
   backlog: [tenantId: string, status: TenantStatus, reasons: BacklogReason[]];
+  /** The tenant's IRD credentials changed: noticed by the SDK, or reported with credentialsChanged(). */
+  credentialsChanged: [tenantId: string, source: 'detected' | 'host'];
   /** The BS calendar ends within calendarWarningDays. At startup, then at most once a day. */
   calendarExpiring: [status: CalendarStatus];
   /** No response from CBMS. Bills stay pending; sending resumes by itself. */

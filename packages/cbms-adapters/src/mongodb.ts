@@ -56,6 +56,7 @@ export function mongoAdapter(options: MongoAdapterOptions): MongoStorage {
   const prefix = options.prefix ?? 'cbms_';
   const outbox: Collection<Document> = options.db.collection(`${prefix}outbox`);
   const audit: Collection<Document> = options.db.collection(`${prefix}audit`);
+  const counters: Collection<Document> = options.db.collection(`${prefix}counters`);
   let ready: Promise<void> | undefined;
 
   function ensureIndexes(): Promise<void> {
@@ -196,6 +197,23 @@ export function mongoAdapter(options: MongoAdapterOptions): MongoStorage {
       await ensureIndexes();
       const { id, ...rest } = entry;
       await audit.insertOne({ _id: id as never, ...defined(rest) });
+    },
+
+    async nextSequence(tenantId, key) {
+      await ensureIndexes();
+      // Two first-ever upserts on one counter can race; the loser gets a duplicate key and retries.
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const doc = await counters.findOneAndUpdate(
+            { _id: { tenantId, key } as never },
+            { $inc: { value: 1 } },
+            { upsert: true, returnDocument: 'after' },
+          );
+          return doc!.value as number;
+        } catch (error) {
+          if ((error as { code?: number }).code !== 11000 || attempt >= 3) throw error;
+        }
+      }
     },
 
     async *listAudit(tenantId, recordId) {

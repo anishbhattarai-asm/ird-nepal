@@ -287,6 +287,24 @@ export function storageConformance(make: StorageFactory): ConformanceCase[] {
         assert.deepEqual(await collect(s.listAudit('t1', 'r1')), [first, second]);
       },
     ],
+    [
+      'nextSequence counts from 1, per tenant and key',
+      async (s) => {
+        assert.equal(await s.nextSequence('t1', 'INV|2083.084'), 1);
+        assert.equal(await s.nextSequence('t1', 'INV|2083.084'), 2);
+        assert.equal(await s.nextSequence('t1', 'INV|2084.085'), 1);
+        assert.equal(await s.nextSequence('t1', 'CN|2083.084'), 1);
+        assert.equal(await s.nextSequence('t2', 'INV|2083.084'), 1);
+        assert.equal(await s.nextSequence('t1', 'INV|2083.084'), 3);
+      },
+    ],
+    [
+      'concurrent nextSequence calls never share a value or skip one',
+      async (s) => {
+        const values = await Promise.all(Array.from({ length: 20 }, () => s.nextSequence('t1', 'RACE')));
+        assert.deepEqual([...values].sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+      },
+    ],
   ];
 
   return cases.map(([name, body]) => ({

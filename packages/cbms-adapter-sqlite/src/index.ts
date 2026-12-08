@@ -112,6 +112,12 @@ CREATE TABLE IF NOT EXISTS ${p}audit (
   actor TEXT,
   detail TEXT
 ) STRICT;
+CREATE TABLE IF NOT EXISTS ${p}counters (
+  tenant_id TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value INTEGER NOT NULL,
+  PRIMARY KEY (tenant_id, key)
+) STRICT;
 CREATE INDEX IF NOT EXISTS ${p}audit_by_time ON ${p}audit (tenant_id, at, id);
 CREATE INDEX IF NOT EXISTS ${p}audit_by_record ON ${p}audit (tenant_id, record_id, at, id);
 CREATE TRIGGER IF NOT EXISTS ${p}outbox_no_delete BEFORE DELETE ON ${p}outbox
@@ -273,6 +279,17 @@ export function sqliteAdapter(options: SqliteAdapterOptions): CbmsStorage {
 
     async appendAudit(entry) {
       stmt(auditSql).run(...auditValues(entry, codec));
+    },
+
+    async nextSequence(tenantId, key) {
+      const row = get(
+        `INSERT INTO ${p}counters (tenant_id, key, value) VALUES (?, ?, 1)
+         ON CONFLICT (tenant_id, key) DO UPDATE SET value = value + 1
+         RETURNING value`,
+        tenantId,
+        key,
+      );
+      return Number(row!.value);
     },
 
     async *listAudit(tenantId, recordId) {

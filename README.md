@@ -20,7 +20,7 @@ build differs from that doc.
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
 | M7 release | Not started |
 
-257 tests (`npm test`): golden payloads computed by hand, property tests for money and
+281 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
 every response code, the storage conformance suite on memory and a real MongoDB, chaos tests
 (lost replies, two workers, dead workers, offline, return before original), the calendar and
@@ -73,6 +73,10 @@ cbms.on('synced', (r) => console.log('IRD ok', r.number));
 cbms.on('authFailed', (tenantId) => notifyOwner(tenantId)); // then fix the password and call cbms.resumeTenant(tenantId)
 cbms.on('backlog', (tenantId, status, reasons) => notifyOwner(tenantId, reasons)); // 'age' and/or 'count'
 cbms.on('calendarExpiring', ({ lastSupportedBs, daysLeft }) => notifyOwner(lastSupportedBs, daysLeft));
+
+// Or let the SDK number the bill: INV-83/84-000124, one sequence per tenant, series and fiscal year.
+// The number is taken only after the bill passes validation, so a rejected bill leaves no gap.
+const numbered = await cbms.issueInvoice({ issuedAt: new Date(), buyer, lines }, { series: 'INV' });
 ```
 
 Bad input throws `ValidationError` and stores nothing. A taken number throws `DuplicateNumberError`.
@@ -225,42 +229,44 @@ or 366; a mistake fails at startup, not at the first bill. If a later SDK releas
 year, the config entry is accepted only when it matches exactly, so it can stay in place safely.
 `extendCalendar()` and `extendBsTable()` in core do the same for code that converts dates itself.
 
-## Where the build differs from the architecture doc
+## Before you go live
 
-- **Frozen payload has no credentials and no send-time fields.** `username`, `password`,
-  `isrealtime` and `datetimeClient` are added at send time, so a password change needs no data
-  migration and passwords are never stored. The hash covers the frozen part and is checked before
-  every send; an edited bill is REJECTED and audited as `tamper`.
-- **`BsCalendar` works on calendar dates, not `Date` instants**, and the default is a lookup table
-  in our own code (generated from the libraries) instead of a library call at runtime. No part of
-  the date logic can read the server's time zone; a test scans the source for local-time getters.
-- **No response is not an attempt.** A network error or timeout leaves the record PENDING with its
-  attempt count unchanged and stops the current pass (the next pass is the connectivity probe).
-  Only answers from the IRD (103, 5xx, odd replies) count toward `maxAttempts`. So a bill stuck
-  offline never becomes FAILED; instead `backlog` fires with reason `'age'` once the oldest unsynced
-  bill was issued more than `sync.backlogAgeMs` ago (default 30 minutes, even if it is the only one),
-  then again every `backlogAgeMs` while it lasts. `health()` also turns 'degraded', then 'down'.
-- **Inline mode also runs the background worker**, so a bill that could not be sent during
-  `issueInvoice()` is still retried and still counts toward `backlog`.
-- **A captive portal or proxy page** (HTTP 200 with HTML) counts as a transient attempt, so with
-  the default schedule such bills become FAILED after about a day and need `cbms.retry(id)`.
-- **Credit notes reserve on the original.** The returned quantity per line (matched by name and tax
-  kind) and amount are stored on the original bill under its version lock, so two counters cannot
-  return the same item. The credit uses the tax rate that applied on the original bill's date.
-- **A return the IRD says has no original, while ours is synced**, is retried with backoff and then
-  FAILED, instead of waiting forever.
-- **Storage interface** grew: `findByNumber` takes the kind and an optional fiscal year,
-  `stats` replaces `counts`, and there are `findByState`, `findReturnsOf`, `activeTenants`,
-  `listAudit`. `update` refuses frozen fields at runtime too.
-- **Logs mask `username` as well as `password`**, plus any password the SDK has seen inside text.
-  A password your credential resolver puts in an error message before the SDK has ever seen it
-  cannot be recognised, so keep secrets out of resolver errors.
-- **No exceljs.** The doc picked exceljs for XLSX, but its last release (4.4.0, December 2024) pulls in
-  `unzipper` with a high-severity Zip Slip advisory plus vulnerable `uuid` and `glob`, with no fixed
-  release. Reports use a small XLSX writer instead (no dependencies, deterministic), checked by tests
-  and once against openpyxl. `npm audit` is at 0.
-- Not built yet: `numbering.next()` (the example POS numbers bills by timestamp, which is not the
-  gap-free series per fiscal year a real POS needs), the IRD upload Excel.
+- **Data residency.** IRD rules require cloud billing servers to be in Nepal ⚠️ (confirm against the
+  current e-billing directive). The SDK cannot enforce where you run it: if your app keeps bills on a
+  server, that server and its database must be in Nepal.
+- **Credentials.** Pass a resolver (`credentials: (tenantId) => vault.get(tenantId)`) and keep IRD
+  logins encrypted at rest (for example AES-256-GCM with the key from an env var or a KMS), never in
+  the repo. When a shop changes its IRD password, update it in your vault and call
+  `cbms.credentialsChanged(tenantId, actor)`: it writes an audit entry and resumes a paused tenant.
+  The SDK also notices a changed login by itself while it runs (audited, field names only), and checks a
+  paused tenant's credentials every minute.
+- **Software approval.** IRD approval is for your whole product. The SDK gives the helpers (no deletes,
+  frozen and hash-checked bills, an audit trail, reprint labels, BS and AD dates, numbering per fiscal
+  year, the books); your app has to use them. See ARCHITECTURE.md �16.
+- **The calendar and M0.** Add BS 2084 before 2027-04-13 (above), and run the M0 sandbox probes before
+  relying on any ⚠️ default.
+
+## Design notes
+
+[ARCHITECTURE.md](ARCHITECTURE.md) records every place the build chose differently from the first
+draft. The ones most likely to matter:
+
+- **Frozen payload has no credentials and no send-time fields**, so a password change needs no data
+  migration and passwords are never stored. The hash is checked before every send; an edited bill is
+  REJECTED and audited as `tamper`.
+- **No response is not an attempt.** A bill stuck offline never becomes FAILED; `backlog` fires with
+  reason `'age'` instead (default after 30 minutes), and `health()` turns degraded, then down.
+- **A captive portal or proxy page** (HTTP 200 with HTML) counts as an attempt, so such bills become
+  FAILED after about a day and need `cbms retry`.
+- **Credit notes reserve on the original** under its version lock, so two counters cannot return the
+  same item; the credit uses the tax rate of the original bill's date.
+- **Logs mask `username` and `password`**, and any password the SDK has seen inside text. A password
+  your resolver puts in an error before the SDK has ever seen it cannot be recognised; keep secrets out
+  of resolver errors.
+- **No exceljs**: its last release depends on a `unzipper` with a high-severity advisory and no fix.
+  Reports use a small XLSX writer (no dependencies, deterministic). `npm audit` is at 0.
+- Not built: the IRD upload Excel (needs the template), sandbox integration tests (need M0), Nepali
+  error messages (optional in the doc).
 
 ## Node versions
 

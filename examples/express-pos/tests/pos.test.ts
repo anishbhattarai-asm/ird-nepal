@@ -86,14 +86,15 @@ describe('selling', () => {
     const issued = await pos.call('POST', '/api/invoices', sale);
     expect(issued.status).toBe(201);
     expect(issued.body).toMatchObject({ kind: 'BILL', state: 'PENDING', total: '5837.74', vat: '637.74', net: '5200.00' });
-    expect(issued.body.number).toMatch(/^INV-[0-9A-Z]+$/);
+    expect(issued.body.number).toMatch(/^INV-\d{2}\/\d{2}-000001$/);
+    expect((await pos.call('POST', '/api/invoices', sale)).body.number).toMatch(/-000002$/);
     expect(issued.body.dates).toMatchObject({ bs: expect.stringMatching(/^\d{4}\.\d{2}\.\d{2}$/), ad: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
 
-    expect((await pos.call('POST', '/api/sync')).body).toMatchObject({ synced: 1 });
+    expect((await pos.call('POST', '/api/sync')).body).toMatchObject({ synced: 2 });
     const bill = await pos.call('GET', `/api/bills/${issued.body.id}`);
     expect(bill.body).toMatchObject({ state: 'SYNCED', payload: { invoice_number: issued.body.number, total_sales: 5837.74 } });
-    expect(mock.bills.size).toBe(1);
-    expect((await pos.call('GET', '/api/bills')).body.map((b: { id: string }) => b.id)).toEqual([issued.body.id]);
+    expect(mock.bills.size).toBe(2);
+    expect((await pos.call('GET', '/api/bills')).body.map((b: { id: string }) => b.id)[1]).toEqual(issued.body.id);
   });
 
   it('explains bad input with 400 and the field, and refuses unknown fields', async () => {

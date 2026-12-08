@@ -90,7 +90,8 @@ export type AuditAction =
   | 'retry'
   | 'resume'
   | 'print'
-  | 'tamper';
+  | 'tamper'
+  | 'credentials-changed';
 
 /** Append-only. Never updated or deleted. */
 export interface AuditEntry {
@@ -139,6 +140,11 @@ export interface CbmsStorage {
   listForReport(tenantId: string, fiscalYear: string, month?: number): AsyncIterable<OutboxRecord>;
   appendAudit(entry: AuditEntry): Promise<void>;
   listAudit(tenantId: string, recordId?: string): AsyncIterable<AuditEntry>;
+  /**
+   * Atomically adds one to the counter (tenantId, key) and returns the new value; a new counter
+   * starts at 1. Concurrent calls never get the same value. Used for bill numbering.
+   */
+  nextSequence(tenantId: string, key: string): Promise<number>;
 }
 
 /** Fields an adapter must refuse to change, even when a plain JS caller passes them in a patch. */

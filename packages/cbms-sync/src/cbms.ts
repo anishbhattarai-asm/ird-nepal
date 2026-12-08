@@ -10,8 +10,12 @@ import {
   VersionConflictError,
   checkRateTable,
   createUlid,
+  fiscalYearOf,
+  bsDateOf,
   calendarStatus,
   defaultCalendar,
+  fiscalYearStart,
+  sha256Hex,
   extendCalendar,
   formatBsDate,
   hashPayload,
@@ -39,7 +43,7 @@ import {
 } from '@cbms-local/cbms-core';
 import { Emitter, type BacklogReason, type CbmsEvents } from './events.js';
 import { Redactor, redactingLogger, silentLogger, type Logger } from './logger.js';
-import type { CbmsConfig, Health, PrintResult, SyncOptions, SyncReport, TenantStatus } from './types.js';
+import type { CbmsConfig, Health, IssueOptions, NumberParts, PrintResult, SyncOptions, SyncReport, TenantStatus } from './types.js';
 
 type Outcome = 'synced' | 'retrying' | 'failed' | 'rejected' | 'waiting' | 'paused' | 'offline' | 'skipped';
 
@@ -64,8 +68,9 @@ function resolveSync(options: SyncOptions = {}): ResolvedSync {
     backoffMs: options.backoffMs ?? DEFAULT_BACKOFF,
     backlogThreshold: options.backlogThreshold ?? 100,
     backlogAgeMs: options.backlogAgeMs ?? 1_800_000,
+    credentialsCheckMs: options.credentialsCheckMs ?? 60_000,
   };
-  for (const key of ['intervalMs', 'maxAttempts', 'concurrencyPerTenant', 'parallelTenants', 'maxPerTenantPerTick', 'leaseMs'] as const) {
+  for (const key of ['intervalMs', 'maxAttempts', 'concurrencyPerTenant', 'parallelTenants', 'maxPerTenantPerTick', 'leaseMs', 'credentialsCheckMs'] as const) {
     if (!Number.isInteger(sync[key]) || sync[key] < 1) throw new ConfigError(`sync.${key} must be a positive integer`);
   }
   if (sync.backoffMs.length === 0 || sync.backoffMs.some((ms) => !(ms >= 0))) {
@@ -93,6 +98,9 @@ export class Cbms {
   readonly #ulid: () => string;
   readonly #defaultTenant: string;
   readonly #paused = new Set<string>();
+  /** Per tenant, hashes of the credentials last resolved, kept in memory only, to notice changes. */
+  readonly #credentialPrints = new Map<string, { username: string; password: string; sellerPan: string }>();
+  readonly #credentialsCheckedAt = new Map<string, number>();
   readonly #backlogNotifiedAt = new Map<string, number>();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running: Promise<SyncReport> | undefined;
@@ -103,12 +111,24 @@ export class Cbms {
   readonly #calendarWarningDays: number;
   #calendarWarnedAt: number | undefined;
 
+  /**
+   * Sequential numbers per tenant, series and fiscal year, from a counter in storage:
+   * `await cbms.numbering.next('default', 'INV')` gives "INV-83/84-000001", then "...000002".
+   * The fiscal year is the one `at` (default now) falls in. Prefer `issueInvoice(input, { series })`,
+   * which takes a number only once the bill has passed validation, so a rejected bill leaves no gap.
+   */
+  readonly numbering: { next(tenantId: string, series: string, at?: Date): Promise<string> };
+
   constructor(config: CbmsConfig) {
     if (!config.storage) throw new ConfigError('config.storage is required');
     if (!config.credentials) throw new ConfigError('config.credentials is required');
     if (config.env !== 'sandbox' && config.env !== 'live') throw new ConfigError('config.env must be "sandbox" or "live"');
     checkRateTable(config.rates ?? DEFAULT_RATES);
     this.#calendar = resolveCalendar(config.calendar);
+    this.numbering = {
+      next: (tenantId, series, at) =>
+        this.#reserveNumber(tenantId, series, fiscalYearOfDate(at ?? this.#now(), this.#calendar)),
+    };
     this.#calendarWarningDays = config.calendarWarningDays ?? 60;
     if (!Number.isInteger(this.#calendarWarningDays) || this.#calendarWarningDays < 0) {
       throw new ConfigError('calendarWarningDays must be a whole number of days, 0 or more');
@@ -159,14 +179,20 @@ export class Cbms {
    * Validates, freezes and stores a sales invoice. Throws ValidationError (nothing stored) on bad input
    * and DuplicateNumberError if the number is taken. Returns once stored; in inline mode, after one send attempt.
    */
-  async issueInvoice(input: unknown): Promise<OutboxRecord> {
+  async issueInvoice(input: unknown, options: IssueOptions = {}): Promise<OutboxRecord> {
     this.#assertOpen();
     this.#checkCalendar(false);
-    const parsed = parseInvoiceInput(input, this.#config.policy);
+    const parsed = parseInvoiceInput(withPlaceholder(input, 'invoiceNumber', options.series), this.#config.policy);
     const tenantId = parsed.tenantId ?? this.#defaultTenant;
     const credentials = await this.#credentials(tenantId);
     const now = this.#now();
-    const prepared = prepareInvoice(parsed, this.#prepareContext(credentials.sellerPan, now));
+    const ctx = this.#prepareContext(credentials.sellerPan, now);
+    let prepared = prepareInvoice(parsed, ctx);
+    if (options.series) {
+      // Everything has been checked: only now take the next number, from the bill's fiscal year.
+      const invoiceNumber = await this.#reserveNumber(tenantId, options.series, prepared.fiscalYear);
+      prepared = prepareInvoice({ ...parsed, invoiceNumber }, ctx);
+    }
     const record: OutboxRecord = {
       id: this.#ulid(),
       tenantId,
@@ -195,10 +221,11 @@ export class Cbms {
    * Validates and stores a credit note against a stored invoice. The returned quantities and amount are
    * reserved on the original first, so two counters cannot return the same item twice.
    */
-  async issueCreditNote(input: unknown): Promise<OutboxRecord> {
+  async issueCreditNote(input: unknown, options: IssueOptions = {}): Promise<OutboxRecord> {
     this.#assertOpen();
     this.#checkCalendar(false);
-    const parsed = parseCreditNoteInput(input, this.#config.policy);
+    const parsed = parseCreditNoteInput(withPlaceholder(input, 'creditNoteNumber', options.series), this.#config.policy);
+    let creditNoteNumber = options.series ? undefined : parsed.creditNoteNumber;
     const tenantId = parsed.tenantId ?? this.#defaultTenant;
     const credentials = await this.#credentials(tenantId);
 
@@ -219,7 +246,12 @@ export class Cbms {
       }
       original = candidates[0]!;
       const now = this.#now();
-      const prepared = prepareCreditNote(parsed, toOriginalBill(original), this.#prepareContext(credentials.sellerPan, now));
+      const ctx = this.#prepareContext(credentials.sellerPan, now);
+      let prepared = prepareCreditNote({ ...parsed, creditNoteNumber: creditNoteNumber ?? parsed.creditNoteNumber }, toOriginalBill(original), ctx);
+      if (creditNoteNumber === undefined) {
+        creditNoteNumber = await this.#reserveNumber(tenantId, options.series!, prepared.fiscalYear);
+        prepared = prepareCreditNote({ ...parsed, creditNoteNumber }, toOriginalBill(original), ctx);
+      }
       try {
         await this.#storage.update(original.id, { returned: prepared.returnedAfter }, original.version);
       } catch (error) {
@@ -307,6 +339,7 @@ export class Cbms {
   async #tick(): Promise<SyncReport> {
     this.#checkCalendar(false);
     const report: SyncReport = { attempted: 0, synced: 0, retrying: 0, failed: 0, rejected: 0, waiting: 0, paused: 0, offline: false };
+    await this.#recheckPausedCredentials();
     const tenants = await this.#storage.activeTenants();
     if (tenants.length === 0) return report;
     const shift = this.#tenantCursor++ % tenants.length;
@@ -693,6 +726,20 @@ export class Cbms {
     return resumed;
   }
 
+  /**
+   * Tell the SDK the tenant's IRD credentials were changed (for example in your vault): writes an
+   * audit entry and resumes the tenant if it was paused. Returns how many bills were resumed.
+   * Changes the SDK notices by itself are audited too, but only while the process is running.
+   */
+  async credentialsChanged(tenantId: string = this.#defaultTenant, actor?: string): Promise<number> {
+    this.#credentialPrints.delete(tenantId);
+    await this.#audit(tenantId, undefined, 'credentials-changed', actor, { source: 'host' });
+    this.#events.emit('credentialsChanged', tenantId, 'host');
+    return this.#paused.has(tenantId) || (await this.#storage.findByState(tenantId, 'PAUSED_AUTH', 1)).length > 0
+      ? this.resumeTenant(tenantId, actor)
+      : 0;
+  }
+
   /** Counts a print. The first print is the original; later ones must say "Copy of original - n". */
   async markPrinted(id: string, actor?: string): Promise<PrintResult> {
     for (let attempt = 0; ; attempt++) {
@@ -772,7 +819,55 @@ export class Cbms {
       throw new ConfigError(`Incomplete IRD credentials for tenant ${tenantId}`);
     }
     this.#redactor.add(credentials.password);
+    await this.#noticeCredentialChange(tenantId, credentials);
     return credentials;
+  }
+
+  /**
+   * Compares the credentials with those this process last saw for the tenant (hashes in memory,
+   * never stored). On a change: an audit entry naming the changed fields, a credentialsChanged
+   * event, and a paused tenant is resumed.
+   */
+  async #noticeCredentialChange(tenantId: string, credentials: Credentials): Promise<void> {
+    const prints = {
+      username: await sha256Hex(credentials.username),
+      password: await sha256Hex(credentials.password),
+      sellerPan: await sha256Hex(credentials.sellerPan),
+    };
+    const before = this.#credentialPrints.get(tenantId);
+    this.#credentialPrints.set(tenantId, prints);
+    if (!before) return;
+    const fields = (['username', 'password', 'sellerPan'] as const).filter((k) => before[k] !== prints[k]);
+    if (fields.length === 0) return;
+    this.#log.info({ tenantId, fields: fields.join(',') }, 'IRD credentials changed');
+    await this.#audit(tenantId, undefined, 'credentials-changed', undefined, { source: 'detected', fields: fields.join(',') });
+    this.#events.emit('credentialsChanged', tenantId, 'detected');
+    if (this.#paused.has(tenantId)) await this.resumeTenant(tenantId, 'sdk: credentials changed');
+  }
+
+  /** A paused tenant is not sent to, so look at its credentials every credentialsCheckMs instead. */
+  async #recheckPausedCredentials(): Promise<void> {
+    const now = this.#now().getTime();
+    for (const tenantId of [...this.#paused]) {
+      const last = this.#credentialsCheckedAt.get(tenantId) ?? 0;
+      if (now - last < this.#sync.credentialsCheckMs) continue;
+      this.#credentialsCheckedAt.set(tenantId, now);
+      try {
+        await this.#credentials(tenantId);
+      } catch (error) {
+        this.#workerError(error);
+      }
+    }
+  }
+
+  async #reserveNumber(tenantId: string, series: string, fiscalYear: string): Promise<string> {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,19}$/.test(series)) {
+      throw new ValidationError(`Not a numbering series: ${JSON.stringify(series)}`, [
+        { path: 'series', message: 'Letters, digits, - and _, at most 20 characters' },
+      ]);
+    }
+    const sequence = await this.#storage.nextSequence(tenantId, `${series}|${fiscalYear}`);
+    return (this.#config.numbering?.format ?? defaultNumberFormat)({ series, fiscalYear, sequence });
   }
 
   async #issued(record: OutboxRecord, actor: string | undefined): Promise<void> {
@@ -828,6 +923,29 @@ export class Cbms {
   #assertOpen(): void {
     if (this.#closed) throw new ConfigError('This Cbms instance is closed');
   }
+}
+
+/** "INV-83/84-000123": series, the fiscal year's two short years, a six-digit sequence. */
+export function defaultNumberFormat({ series, fiscalYear, sequence }: NumberParts): string {
+  const start = fiscalYearStart(fiscalYear);
+  const short = (y: number) => String(y % 100).padStart(2, '0');
+  return `${series}-${short(start)}/${short(start + 1)}-${String(sequence).padStart(6, '0')}`;
+}
+
+function fiscalYearOfDate(at: Date, calendar: BsCalendar): string {
+  return fiscalYearOf(bsDateOf(at, calendar));
+}
+
+/**
+ * With a series, the number comes later: validate the rest with a stand-in. Giving both a
+ * number and a series is refused, since it is unclear which one is meant.
+ */
+function withPlaceholder(input: unknown, field: 'invoiceNumber' | 'creditNoteNumber', series: string | undefined): unknown {
+  if (series === undefined || input === null || typeof input !== 'object') return input;
+  if ((input as Record<string, unknown>)[field] !== undefined) {
+    throw new ValidationError(`Give either ${field} or a numbering series, not both`, [{ path: field, message: 'Leave out when using a series' }]);
+  }
+  return { ...(input as object), [field]: '0' };
 }
 
 function resolveCalendar(option: CbmsConfig['calendar']): BsCalendar {

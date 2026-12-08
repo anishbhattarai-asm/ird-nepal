@@ -89,6 +89,12 @@ CREATE TABLE IF NOT EXISTS ${p}audit (
   actor text,
   detail jsonb
 );
+CREATE TABLE IF NOT EXISTS ${p}counters (
+  tenant_id text NOT NULL,
+  key text NOT NULL,
+  value bigint NOT NULL,
+  PRIMARY KEY (tenant_id, key)
+);
 CREATE INDEX IF NOT EXISTS ${p}audit_by_time ON ${p}audit (tenant_id, at, id);
 CREATE INDEX IF NOT EXISTS ${p}audit_by_record ON ${p}audit (tenant_id, record_id, at, id);
 CREATE OR REPLACE FUNCTION ${p}refuse_change() RETURNS trigger LANGUAGE plpgsql AS
@@ -256,6 +262,16 @@ export function postgresAdapter(options: PostgresAdapterOptions): PostgresStorag
 
     async appendAudit(entry) {
       await rows(`INSERT INTO ${p}audit (${AUDIT_COLUMNS.join(', ')}) VALUES (${params(AUDIT_COLUMNS.length)})`, auditValues(entry, codec));
+    },
+
+    async nextSequence(tenantId, key) {
+      const [row] = await rows(
+        `INSERT INTO ${p}counters (tenant_id, key, value) VALUES ($1, $2, 1)
+         ON CONFLICT (tenant_id, key) DO UPDATE SET value = ${p}counters.value + 1
+         RETURNING value`,
+        [tenantId, key],
+      );
+      return Number(row!.value);
     },
 
     async *listAudit(tenantId, recordId) {
