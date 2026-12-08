@@ -14,8 +14,14 @@ import { postgresAdapter } from '../src/postgres.js';
 let server: EmbeddedPostgres | undefined;
 let connection: pg.PoolConfig;
 const pools: pg.Pool[] = [];
+/**
+ * pg emits 'error' on a Pool when the server drops one of its idle connections (a restart, a
+ * network blip, or this file's server shutting down); with no listener that becomes an uncaught
+ * exception. Query errors still reject their promises, so the tests miss nothing by this.
+ */
+const quiet = (pool: pg.Pool) => pool.on('error', () => {});
 const newPool = (max = 8) => {
-  const pool = new pg.Pool({ ...connection, max });
+  const pool = quiet(new pg.Pool({ ...connection, max }));
   pools.push(pool);
   return pool;
 };
@@ -117,7 +123,7 @@ describe('postgres with the sync engine', () => {
     const name = `latin_${process.pid}`;
     await admin.query(`DROP DATABASE IF EXISTS ${name}`);
     await admin.query(`CREATE DATABASE ${name} TEMPLATE template0 ENCODING 'WIN1252' LC_COLLATE 'C' LC_CTYPE 'C'`);
-    const latin = new pg.Pool({ ...connection, database: name, max: 1 });
+    const latin = quiet(new pg.Pool({ ...connection, database: name, max: 1 }));
     try {
       await expect(postgresAdapter({ pool: latin }).ensureSchema()).rejects.toThrow(/WIN1252 encoding; it must be UTF8/);
     } finally {

@@ -101,7 +101,9 @@ const storage = sqliteAdapter({ database: await openSqlite('shop.db') });
 
 import pg from 'pg';
 import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
-const storage = postgresAdapter({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => log.warn(err)); // pg raises this when the server drops an idle connection; unhandled, it crashes Node
+const storage = postgresAdapter({ pool });
 ```
 
 ## Reports

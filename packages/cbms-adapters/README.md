@@ -16,7 +16,9 @@ needs a newer Node.
 import pg from 'pg';
 import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
 
-const storage = postgresAdapter({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => log.warn(err)); // an idle connection dropped by the server; unhandled, it crashes Node
+const storage = postgresAdapter({ pool });
 await storage.ensureSchema(); // optional: fail fast at startup
 ```
 

@@ -14,8 +14,11 @@ All four pass the same conformance suite, so behaviour does not change with the 
 ```ts
 // MongoDB
 const storage = mongoAdapter({ db: client.db('shop') });
-// Postgres
-const storage = postgresAdapter({ pool: new pg.Pool({ connectionString }) });
+// Postgres: give the pool an error listener. pg raises it when the server drops an idle
+// connection (a restart, a network blip); without one, that crashes the process.
+const pool = new pg.Pool({ connectionString });
+pool.on('error', (err) => log.warn(err));
+const storage = postgresAdapter({ pool });
 // SQLite
 const storage = sqliteAdapter({ database: await openSqlite('shop.db') });
 ```
