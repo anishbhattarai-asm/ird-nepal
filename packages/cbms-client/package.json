@@ -1,0 +1,37 @@
+{
+  "name": "@cbms-local/cbms-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Thin HTTP client for the Nepal IRD CBMS bill and bill return endpoints (unofficial)",
+  "author": "Anish Bhattarai",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@cbms-local/cbms-core": "0.0.0"
+  }
+}

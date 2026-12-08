@@ -1,0 +1,40 @@
+{
+  "name": "ird-cbms",
+  "private": true,
+  "author": "Anish Bhattarai",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/cbms-core",
+    "packages/cbms-client",
+    "packages/cbms-mock-server",
+    "packages/cbms-adapters",
+    "packages/cbms-sync",
+    "packages/cbms"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node scripts/vitest.mjs run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "gen:bs-table": "node scripts/gen-bs-table.mjs",
+    "mock": "node packages/cbms-mock-server/bin/cbms-mock-server.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "spike": "node spike/m0-sandbox.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@remotemerge/nepali-date-converter": "^1.2.7",
+    "@types/node": "^26.6.6",
+    "bikram-sambat": "^1.8.1",
+    "fast-check": "^4.11.0",
+    "mongodb": "^7.10.0",
+    "mongodb-memory-server": "^11.4.0",
+    "nepali-date-converter": "^3.4.2",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

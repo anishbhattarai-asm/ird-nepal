@@ -1,0 +1,38 @@
+{
+  "name": "@cbms-local/cbms-mock-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fake IRD CBMS server that can return every response code, for tests (unofficial)",
+  "author": "Anish Bhattarai",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "bin": {
+    "cbms-mock-server": "./bin/cbms-mock-server.mjs"
+  }
+}

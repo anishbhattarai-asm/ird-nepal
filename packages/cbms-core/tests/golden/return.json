@@ -1,0 +1,21 @@
+{
+  "seller_pan": "999999999",
+  "buyer_pan": "987654321",
+  "fiscal_year": "2083.084",
+  "buyer_name": "Ram Traders",
+  "ref_invoice_number": "INV-83/84-000123",
+  "credit_note_number": "CN-83/84-000007",
+  "credit_note_date": "2083.08.23",
+  "reason_for_return": "Damaged item",
+  "total_sales": 2825,
+  "taxable_sales_vat": 2500,
+  "vat": 325,
+  "excisable_amount": 0,
+  "excise": 0,
+  "taxable_sales_hst": 0,
+  "hst": 0,
+  "amount_for_esf": 0,
+  "esf": 0,
+  "export_sales": 0,
+  "tax_exempted_sales": 0
+}

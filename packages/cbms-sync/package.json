@@ -1,0 +1,38 @@
+{
+  "name": "@cbms-local/cbms-sync",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Outbox, sync worker, retries and events for Nepal IRD CBMS (unofficial)",
+  "author": "Anish Bhattarai",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@cbms-local/cbms-core": "0.0.0",
+    "@cbms-local/cbms-client": "0.0.0"
+  }
+}

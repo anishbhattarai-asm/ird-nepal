@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@cbms-local/cbms-core": ["./packages/cbms-core/src/index.ts"],
+      "@cbms-local/cbms-client": ["./packages/cbms-client/src/index.ts"],
+      "@cbms-local/cbms-mock-server": ["./packages/cbms-mock-server/src/index.ts"],
+      "@cbms-local/cbms-adapters/memory": ["./packages/cbms-adapters/src/memory.ts"],
+      "@cbms-local/cbms-adapters/mongodb": ["./packages/cbms-adapters/src/mongodb.ts"],
+      "@cbms-local/cbms-adapters/conformance": ["./packages/cbms-adapters/src/conformance.ts"],
+      "@cbms-local/cbms-sync": ["./packages/cbms-sync/src/index.ts"],
+      "@cbms-local/cbms": ["./packages/cbms/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/tests", "vitest.config.ts", "vitest.setup.ts"]
+}

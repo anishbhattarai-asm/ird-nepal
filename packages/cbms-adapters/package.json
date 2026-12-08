@@ -1,0 +1,65 @@
+{
+  "name": "@cbms-local/cbms-adapters",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Storage adapters (memory, MongoDB) and a conformance suite for @cbms-local/cbms (unofficial)",
+  "author": "Anish Bhattarai",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/memory.cjs",
+  "module": "./dist/memory.js",
+  "types": "./dist/memory.d.ts",
+  "exports": {
+    "./memory": {
+      "import": {
+        "types": "./dist/memory.d.ts",
+        "default": "./dist/memory.js"
+      },
+      "require": {
+        "types": "./dist/memory.d.cts",
+        "default": "./dist/memory.cjs"
+      }
+    },
+    "./mongodb": {
+      "import": {
+        "types": "./dist/mongodb.d.ts",
+        "default": "./dist/mongodb.js"
+      },
+      "require": {
+        "types": "./dist/mongodb.d.cts",
+        "default": "./dist/mongodb.cjs"
+      }
+    },
+    "./conformance": {
+      "import": {
+        "types": "./dist/conformance.d.ts",
+        "default": "./dist/conformance.js"
+      },
+      "require": {
+        "types": "./dist/conformance.d.cts",
+        "default": "./dist/conformance.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@cbms-local/cbms-core": "0.0.0"
+  },
+  "peerDependencies": {
+    "mongodb": ">=6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "mongodb": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,166 @@
+# ird-cbms
+
+TypeScript SDK for Nepal's IRD Central Billing Monitoring System (CBMS). Unofficial.
+It sends every sales invoice and credit note to the IRD, keeps them safe while the internet
+is down, and never blocks the shop: bills are validated, frozen and stored first, then synced.
+
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). This README covers what is built and where the
+build differs from that doc.
+
+## Status
+
+| Milestone | State |
+|:-|:-|
+| M0 sandbox spike | Script ready ([spike/m0-sandbox.mjs](spike/m0-sandbox.mjs)), **not run**: on hold until the IRD provides a sandbox URL |
+| M1 `cbms-core` | Done |
+| M2 `cbms-client` + mock server | Done |
+| M3 `cbms-sync` + memory and MongoDB adapters | Done |
+| M4 to M7 (CLI, Express example, reports, SQLite/Postgres, release) | Not started |
+
+164 tests (`npm test`): golden payloads computed by hand, property tests for money and
+tax buckets, every day of the BS calendar checked against three libraries, the client against
+every response code, the storage conformance suite on memory and a real MongoDB, chaos tests
+(lost replies, two workers, dead workers, offline, return before original), the calendar and
+backlog warnings, and a test that
+no password reaches any log line, event, error or stored record. The whole suite also passes
+with the server clock in six time zones from UTC-11 to UTC+14.
+
+## Packages
+
+| Package | What |
+|:-|:-|
+| `@cbms-local/cbms` | Everything below in one import |
+| `@cbms-local/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
+| `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
+| `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
+| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
+
+All are `private`. `@cbms-local` is a placeholder until the npm org is chosen; switch everything with
+`node scripts/set-scope.mjs @your-org` and then `npm install`.
+
+## Use
+
+```ts
+import { Cbms } from '@cbms-local/cbms';
+import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+
+const cbms = new Cbms({
+  env: 'live',
+  storage: mongoAdapter({ db }),
+  credentials: async (tenantId) => vault.get(tenantId), // or one { username, password, sellerPan }
+});
+
+const bill = await cbms.issueInvoice({
+  invoiceNumber: 'INV-83/84-000123',
+  issuedAt: new Date(),
+  buyer: { name: 'Ram Traders', pan: '987654321' },
+  lines: [
+    { name: 'Rice 25kg', qty: 2, unitPrice: 2500_00, tax: 'VAT' }, // paisa
+    { name: 'Vegetables', qty: 1, unitPrice: 300_00, tax: 'EXEMPT' },
+  ],
+  discount: 100_00,
+});
+// bill.payload is what the IRD gets: invoice_date "2083.08.22", fiscal_year "2083.084", total_sales 5837.74
+
+cbms.on('synced', (r) => console.log('IRD ok', r.number));
+cbms.on('authFailed', (tenantId) => notifyOwner(tenantId)); // then fix the password and call cbms.resumeTenant(tenantId)
+cbms.on('backlog', (tenantId, status, reasons) => notifyOwner(tenantId, reasons)); // 'age' and/or 'count'
+cbms.on('calendarExpiring', ({ lastSupportedBs, daysLeft }) => notifyOwner(lastSupportedBs, daysLeft));
+```
+
+Bad input throws `ValidationError` and stores nothing. A taken number throws `DuplicateNumberError`.
+Everything after storing (network, IRD errors) is the worker's job and shows up as events and states.
+
+Try it locally: `npm run build`, `npm run mock` (fake CBMS on port 8080), `node scripts/smoke.mjs`.
+
+## Open questions and where each one is switched
+
+Every point the spec leaves open is one config value, so the M0 answers are one-line changes.
+
+| Question (doc section 22) | Current choice | Change with |
+|:-|:-|:-|
+| 1. total_sales before or after tax | After tax (what the buyer pays) | `payload.totalSales: 'withoutTax'` |
+| 2. fiscal_year and date format | `2083.084`, `2083.08.22` | `fiscalYearOf`, `formatBsDate` in core |
+| 3. buyer_pan for walk-in customers | `""` | `payload.walkInBuyerPan` |
+| 5. Sandbox URL | Not guessed: `env: 'sandbox'` requires `baseUrl` | `baseUrl` |
+| 6. Return endpoint code 101 | "Bill does not exist" (waits for the original) | `returnCode101: 'duplicate'` |
+| Buyer PAN required above an amount | Never required | `policy.buyerPanRequiredFrom` |
+| 11. Maximum field lengths | No limit | `policy.maxLength` |
+| Zero-value bills | Refused | `policy.allowZeroTotal` |
+| datetimeClient format | `2026-12-08T10:05:00+05:45` | `formatClientDateTime` in core |
+| HST and ESF rates | Not set: such lines fail with ConfigError | `rates` |
+
+## The BS calendar ends on 2027-04-13
+
+The bundled table covers BS 2000 to 2083, the years where three independent libraries agree on
+every day. From BS 2084 they disagree (2084 is 365 days in two of them, 366 in the third), so the
+SDK refuses bills dated after BS 2083-12-30 rather than guess.
+
+**Warning.** From 60 days before the end (`calendarWarningDays`), `Cbms` emits
+`calendarExpiring` with `{ lastSupportedBs, lastSupportedAd, daysLeft }` at startup and then at most
+once a day, and logs a warning (a Node process warning if no logger is configured).
+`cbms.calendarStatus()` gives the same at any time.
+
+**Adding a year without an SDK release.** Once the approved almanac is out, put the official month
+lengths (Baisakh to Chaitra) in config:
+
+```ts
+new Cbms({ ...config, calendar: { extraYears: { 2084: [/* 12 official month lengths */] } } });
+```
+
+Years must follow on from 2083 with no gaps, each with 12 months of 29 to 32 days adding up to 365
+or 366; a mistake fails at startup, not at the first bill. If a later SDK release bundles the same
+year, the config entry is accepted only when it matches exactly, so it can stay in place safely.
+`extendCalendar()` and `extendBsTable()` in core do the same for code that converts dates itself.
+
+## Where the build differs from the architecture doc
+
+- **Frozen payload has no credentials and no send-time fields.** `username`, `password`,
+  `isrealtime` and `datetimeClient` are added at send time, so a password change needs no data
+  migration and passwords are never stored. The hash covers the frozen part and is checked before
+  every send; an edited bill is REJECTED and audited as `tamper`.
+- **`BsCalendar` works on calendar dates, not `Date` instants**, and the default is a lookup table
+  in our own code (generated from the libraries) instead of a library call at runtime. No part of
+  the date logic can read the server's time zone; a test scans the source for local-time getters.
+- **No response is not an attempt.** A network error or timeout leaves the record PENDING with its
+  attempt count unchanged and stops the current pass (the next pass is the connectivity probe).
+  Only answers from the IRD (103, 5xx, odd replies) count toward `maxAttempts`. So a bill stuck
+  offline never becomes FAILED; instead `backlog` fires with reason `'age'` once the oldest unsynced
+  bill was issued more than `sync.backlogAgeMs` ago (default 30 minutes, even if it is the only one),
+  then again every `backlogAgeMs` while it lasts. `health()` also turns 'degraded', then 'down'.
+- **Inline mode also runs the background worker**, so a bill that could not be sent during
+  `issueInvoice()` is still retried and still counts toward `backlog`.
+- **A captive portal or proxy page** (HTTP 200 with HTML) counts as a transient attempt, so with
+  the default schedule such bills become FAILED after about a day and need `cbms.retry(id)`.
+- **Credit notes reserve on the original.** The returned quantity per line (matched by name and tax
+  kind) and amount are stored on the original bill under its version lock, so two counters cannot
+  return the same item. The credit uses the tax rate that applied on the original bill's date.
+- **A return the IRD says has no original, while ours is synced**, is retried with backoff and then
+  FAILED, instead of waiting forever.
+- **Storage interface** grew: `findByNumber` takes the kind and an optional fiscal year,
+  `stats` replaces `counts`, and there are `findByState`, `findReturnsOf`, `activeTenants`,
+  `listAudit`. `update` refuses frozen fields at runtime too.
+- **Node 22 or newer** (18 and 20 are end of life), like nepal-pay.
+- **Logs mask `username` as well as `password`**, plus any password the SDK has seen inside text.
+  A password your credential resolver puts in an error message before the SDK has ever seen it
+  cannot be recognised, so keep secrets out of resolver errors.
+- Not built yet: `numbering.next()`, `formatBillDates()`, the CLI, reports, SQLite and Postgres adapters.
+
+## Development
+
+```sh
+npm install
+npm run check                          # typecheck, all tests, build
+npm test -- packages/cbms-core         # one package (npm test runs scripts/vitest.mjs, see below)
+MONGO_URL=mongodb://... npm test       # use your MongoDB instead of a throwaway mongod
+CBMS_TEST_TZ=America/New_York npm test # run as if the server were in another zone
+npm run gen:bs-table                   # rebuild the BS table (fails if the libraries disagree)
+node spike/m0-sandbox.mjs              # M0 probes, dry run; add --send with CBMS_URL to send
+```
+
+`npm test` goes through [scripts/vitest.mjs](scripts/vitest.mjs): on Windows a shell can start
+Node in `c:\...` instead of `C:\...`, which makes vitest load itself twice ("Vitest failed to find
+the runner"). The script fixes the drive letter first. Plain `npx vitest` from such a shell still fails.
+
+MIT licensed.
