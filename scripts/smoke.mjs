@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { Cbms, ValidationError } from '@cbms-local/cbms';
 import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
+import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapters/sqlite';
 import { startMockServer } from '@cbms-local/cbms-mock-server';
 
 const server = await startMockServer();
@@ -31,6 +32,18 @@ try {
   console.log('ESM validation', e instanceof ValidationError, e.code);
 }
 await cbms.close();
+
+// The built SQLite adapter (node:sqlite must survive bundling).
+const onSqlite = new Cbms({
+  env: 'sandbox',
+  baseUrl: server.url,
+  storage: sqliteAdapter({ database: await openSqlite(':memory:') }),
+  credentials: { username: 'Test_CBMS', password: 'test@321', sellerPan: '999999999' },
+  sync: { mode: 'external' },
+});
+const onDisk = await onSqlite.issueInvoice({ invoiceNumber: 'INV-1', issuedAt: new Date(), buyer: { name: 'Ram Traders' }, lines: [{ name: 'Rice', qty: 1, unitPrice: 100000, tax: 'VAT' }] });
+await onSqlite.syncOnce();
+console.log('SQLite', (await onSqlite.get(onDisk.id)).state);
 await server.close();
 
 const require = createRequire(import.meta.url);

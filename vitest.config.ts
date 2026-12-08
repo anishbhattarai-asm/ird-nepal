@@ -14,6 +14,8 @@ const entries: [string, string][] = [
   ['cbms-mock-server', 'cbms-mock-server/src/index.ts'],
   ['cbms-adapters/memory', 'cbms-adapters/src/memory.ts'],
   ['cbms-adapters/mongodb', 'cbms-adapters/src/mongodb.ts'],
+  ['cbms-adapters/sqlite', 'cbms-adapters/src/sqlite.ts'],
+  ['cbms-adapters/postgres', 'cbms-adapters/src/postgres.ts'],
   ['cbms-adapters/conformance', 'cbms-adapters/src/conformance.ts'],
   ['cbms-sync', 'cbms-sync/src/index.ts'],
   ['cbms-cli', 'cbms-cli/src/index.ts'],

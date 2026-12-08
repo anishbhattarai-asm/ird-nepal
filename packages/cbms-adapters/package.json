@@ -2,7 +2,7 @@
   "name": "@cbms-local/cbms-adapters",
   "version": "0.0.0",
   "private": true,
-  "description": "Storage adapters (memory, MongoDB) and a conformance suite for @cbms-local/cbms (unofficial)",
+  "description": "Storage adapters (memory, MongoDB, SQLite, Postgres) and a conformance suite for the CBMS SDK (unofficial)",
   "author": "Anish Bhattarai",
   "license": "MIT",
   "type": "module",
@@ -39,6 +39,26 @@
         "types": "./dist/conformance.d.cts",
         "default": "./dist/conformance.cjs"
       }
+    },
+    "./sqlite": {
+      "import": {
+        "types": "./dist/sqlite.d.ts",
+        "default": "./dist/sqlite.js"
+      },
+      "require": {
+        "types": "./dist/sqlite.d.cts",
+        "default": "./dist/sqlite.cjs"
+      }
+    },
+    "./postgres": {
+      "import": {
+        "types": "./dist/postgres.d.ts",
+        "default": "./dist/postgres.js"
+      },
+      "require": {
+        "types": "./dist/postgres.d.cts",
+        "default": "./dist/postgres.cjs"
+      }
     }
   },
   "files": [
@@ -55,10 +75,14 @@
     "@cbms-local/cbms-core": "0.0.0"
   },
   "peerDependencies": {
-    "mongodb": ">=6.0.0"
+    "mongodb": ">=6.0.0",
+    "pg": ">=8.11.0"
   },
   "peerDependenciesMeta": {
     "mongodb": {
+      "optional": true
+    },
+    "pg": {
       "optional": true
     }
   }

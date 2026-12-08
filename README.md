@@ -16,7 +16,8 @@ build differs from that doc.
 | M2 `cbms-client` + mock server | Done |
 | M3 `cbms-sync` + memory and MongoDB adapters | Done |
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
-| M5 to M7 (reports, SQLite/Postgres, release) | Not started |
+| M6 SQLite + Postgres adapters | Done: both pass the shared storage suite |
+| M5 reports, M7 release | Not started |
 
 197 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
@@ -34,7 +35,7 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 | `@cbms-local/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
 | `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
 | `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
-| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, `/sqlite`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
 | `@cbms-local/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
 | `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
@@ -73,6 +74,28 @@ cbms.on('calendarExpiring', ({ lastSupportedBs, daysLeft }) => notifyOwner(lastS
 
 Bad input throws `ValidationError` and stores nothing. A taken number throws `DuplicateNumberError`.
 Everything after storing (network, IRD errors) is the worker's job and shows up as events and states.
+
+## Storage
+
+| Adapter | For | Notes |
+|:-|:-|:-|
+| `/memory` | Tests and demos | Lost on restart |
+| `/mongodb` | Node/Express apps on MongoDB | Unique index; leases with `findOneAndUpdate` |
+| `/sqlite` | Offline desktop POS (Electron), one shop | `openSqlite(file)` uses Node's built-in `node:sqlite` (WAL); better-sqlite3 also works. Leasing is one `UPDATE ... RETURNING`, safe across connections |
+| `/postgres` | Servers, SaaS with many shops | Postgres 14+, a `pg` Pool. Leases with `FOR UPDATE SKIP LOCKED`. The database must be UTF8 (checked at startup) |
+
+All four pass the same conformance suite ([conformance.ts](packages/cbms-adapters/src/conformance.ts)).
+The SQL adapters keep every field that changes after issue in its own column and the frozen payload
+as JSON, and their triggers refuse `DELETE` on bills and any change to audit entries, even from raw SQL.
+
+```ts
+import { openSqlite, sqliteAdapter } from '@cbms-local/cbms-adapters/sqlite';
+const storage = sqliteAdapter({ database: await openSqlite('shop.db') });
+
+import pg from 'pg';
+import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
+const storage = postgresAdapter({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });
+```
 
 ## Example POS
 
@@ -215,6 +238,7 @@ npm install
 npm run check                          # typecheck, all tests, build
 npm test -- packages/cbms-core         # one package (npm test runs scripts/vitest.mjs, see below)
 MONGO_URL=mongodb://... npm test       # use your MongoDB instead of a throwaway mongod
+POSTGRES_URL=postgres://... npm test   # use your Postgres instead of a throwaway local one
 CBMS_TEST_TZ=America/New_York npm test # run as if the server were in another zone
 npm run gen:bs-table                   # rebuild the BS table (fails if the libraries disagree)
 node spike/m0-sandbox.mjs              # M0 probes, dry run; add --send with CBMS_URL to send
