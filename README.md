@@ -18,7 +18,7 @@ Documentation: [docs/](docs/README.md) (start with [getting started](docs/gettin
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
 | M6 SQLite + Postgres adapters, Electron offline example | Done: both adapters pass the shared storage suite; the Electron example is tested under Node, its window not run here |
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
-| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets, CI on Node 20 and 22 ([releasing](docs/releasing.md)) |
+| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets, CI on Node 22 and 24 ([releasing](docs/releasing.md)) |
 
 287 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
@@ -286,8 +286,9 @@ draft. The ones most likely to matter:
 Node 18 is not supported. 20.19 is the floor because the MongoDB driver 7 needs it. Node 20 itself
 reached end of life on 2026-04-30, so prefer 22 or 24 for production. On a Node without
 `node:sqlite`, `openSqlite()` throws a ConfigError naming the versions above; pass a
-better-sqlite3 Database to `sqliteAdapter()` instead. CI runs `npm run check` on Node 20 and 22,
-and the SQLite tests skip themselves where `node:sqlite` is missing.
+better-sqlite3 Database to `sqliteAdapter()` instead. CI runs `npm run check` on Node 22 and 24,
+the two LTS lines; the 20.19 floor is declared but not tested in CI. On a Node without
+`node:sqlite` the SQLite tests skip themselves.
 
 ## IRD guard
 

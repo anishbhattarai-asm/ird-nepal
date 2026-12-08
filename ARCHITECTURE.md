@@ -637,9 +637,9 @@ only come from a storage failure between taking the number and storing the bill.
 | client      | Against `cbms-mock-server`, which can be told to return 100–105, time out, or drop the response after saving (to test duplicate-101 handling). |
 | sync        | Chaos tests: kill the worker mid-send, two workers at once, network flapping, return before original.                                          |
 | adapters    | One shared conformance suite run against every adapter.                                                                                        |
-| integration | Opt-in tests against the real IRD sandbox with the public test credentials. Never in default CI. **Not built:** waits for M0; they will need ` + "`CBMS_ALLOW_IRD=1`" + ` because the IRD guard is on in every test. |
+| integration | Opt-in tests against the real IRD sandbox with the public test credentials. Never in default CI. **Not built:** waits for M0; they will need `CBMS_ALLOW_IRD=1` because the IRD guard is on in every test. |
 | reports     | Hand-computed books from a year built through the real engine; byte-identical XLSX across runs and adapters.                                  |
-| runtimes    | The whole suite with the clock in several time zones (` + "`CBMS_TEST_TZ`" + `); CI on Node 20 and 22.                                                  |
+| runtimes    | The whole suite with the clock in several time zones (`CBMS_TEST_TZ`); CI on Node 22 and 24 (both LTS). The engines floor, 20.19, is not tested in CI. |
 | security    | Assert no password appears in any log, error or event across the whole test run.                                                               |
 
 ## 19. Configuration reference
@@ -690,7 +690,7 @@ interface CbmsConfig {
 | Validation   | `zod`                                         |
 | HTTP         | native `fetch` (built on undici), no extra agent |
 | Excel        | own XLSX writer in `ird-reports` (exceljs dropped, see §15) |
-| Releases     | `changesets`, semver, GitHub Actions (`npm run check` on Node 20 and 22) |
+| Releases     | `changesets`, semver, GitHub Actions (`npm run check` on Node 22 and 24) |
 | Node support | 20.19+, 22, 24 and newer. 18 is dropped. The SQLite adapter package needs `node:sqlite` without a flag: `^22.13.0 \|\| >=23.4.0` |
 | License      | MIT                                           |
 

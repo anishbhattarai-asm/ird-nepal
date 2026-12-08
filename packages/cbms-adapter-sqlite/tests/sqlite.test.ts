@@ -7,8 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { storageConformance } from '@cbms-local/cbms-adapters/conformance';
 import { openSqlite, sqliteAdapter, type SqliteDatabase } from '../src/index.js';
 
-// node:sqlite exists unflagged from Node 22.13 / 23.4. On older Node (CI runs Node 20 too) the
-// SQLite tests are skipped, and openSqlite must say why.
+// node:sqlite exists unflagged from Node 22.13 / 23.4. On older Node (the engines floor is 20.19)
+// the SQLite tests are skipped, and openSqlite must say why.
 const nodeSqlite = await import('node:sqlite').catch(() => undefined);
 type DatabaseSync = { close(): void; exec(sql: string): void };
 const memoryDb = () => new nodeSqlite!.DatabaseSync(':memory:') as unknown as SqliteDatabase;

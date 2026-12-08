@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22]
+        node: [22, 24] # the two LTS lines; engines still allow 20.19+, untested here
     env:
       # The tests never open an Electron window; skip its 100 MB binary.
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
@@ -33,5 +33,6 @@ jobs:
           cache: npm
       - run: npm ci
       # Typecheck, all tests (the IRD guard is on in every test; MongoDB and Postgres run locally),
-      # build, and a smoke test of the built packages. On Node 20 the SQLite tests skip themselves.
+      # build, and a smoke test of the built packages. Both Node lines have node:sqlite, so the
+      # SQLite tests run on both.
       - run: npm run check

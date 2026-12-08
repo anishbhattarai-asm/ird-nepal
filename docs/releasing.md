@@ -15,8 +15,9 @@ every package to 0.1.0.
 ## Checks
 
 GitHub Actions ([.github/workflows/check.yml](../.github/workflows/check.yml)) runs `npm run check`
-(typecheck, all tests, build, a smoke test of the built packages) on Node 20 and 22 for every push to
-`main` and every pull request. On Node 20 the SQLite tests skip themselves (no `node:sqlite`).
+(typecheck, all tests, build, a smoke test of the built packages) on Node 22 and 24, the two LTS
+lines, for every push to `main` and every pull request. The engines floor, Node 20.19, is declared
+but not tested in CI.
 
 ## Before the first publish
 
