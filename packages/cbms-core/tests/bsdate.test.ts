@@ -11,6 +11,7 @@ import {
   defaultCalendar,
   extendBsTable,
   extendCalendar,
+  formatBillDates,
   fiscalYearOf,
   fiscalYearStart,
   formatBsDate,
@@ -173,6 +174,14 @@ describe('fiscal year', () => {
     expect(fiscalYearStart('2082.083')).toBe(2082);
     expect(() => fiscalYearStart('2082.084')).toThrow(ValidationError);
     expect(() => fiscalYearStart('2082/083')).toThrow(ValidationError);
+  });
+});
+
+describe('formatBillDates', () => {
+  it('gives BS and AD dates and the time in Nepal, from a record or a Date', () => {
+    const issuedAt = new Date('2026-12-08T18:14:00Z'); // 23:59 in Nepal
+    expect(formatBillDates(issuedAt)).toEqual({ bs: '2083.08.22', ad: '2026-12-08', time: '23:59' });
+    expect(formatBillDates({ issuedAt: new Date('2026-12-08T18:15:00Z') })).toEqual({ bs: '2083.08.23', ad: '2026-12-09', time: '00:00' });
   });
 });
 

@@ -15,9 +15,10 @@ build differs from that doc.
 | M1 `cbms-core` | Done |
 | M2 `cbms-client` + mock server | Done |
 | M3 `cbms-sync` + memory and MongoDB adapters | Done |
-| M4 to M7 (CLI, Express example, reports, SQLite/Postgres, release) | Not started |
+| M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
+| M5 to M7 (reports, SQLite/Postgres, release) | Not started |
 
-164 tests (`npm test`): golden payloads computed by hand, property tests for money and
+197 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
 every response code, the storage conformance suite on memory and a real MongoDB, chaos tests
 (lost replies, two workers, dead workers, offline, return before original), the calendar and
@@ -34,6 +35,7 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 | `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
 | `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
 | `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
 | `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
 All are `private`. `@cbms-local` is a placeholder until the npm org is chosen; switch everything with
@@ -72,7 +74,54 @@ cbms.on('calendarExpiring', ({ lastSupportedBs, daysLeft }) => notifyOwner(lastS
 Bad input throws `ValidationError` and stores nothing. A taken number throws `DuplicateNumberError`.
 Everything after storing (network, IRD errors) is the worker's job and shows up as events and states.
 
-Try it locally: `npm run build`, `npm run mock` (fake CBMS on port 8080), `node scripts/smoke.mjs`.
+## Example POS
+
+`npm run demo` builds everything and starts [examples/express-pos](examples/express-pos) on
+http://localhost:3000 with a mock CBMS in the same process, so nothing goes to the IRD. The page
+issues bills, prints them (BS and AD dates; reprints marked "Copy of original - n"), returns whole
+or partial bills, retries rejected ones, and has an "Internet to CBMS" switch to watch bills wait as
+PENDING and then drain in order. Bills live in memory unless `MONGO_URL` is set. A non-local
+`CBMS_URL` is refused unless `CBMS_ALLOW_REMOTE=1` and a real login (`CBMS_USER`, `CBMS_PASS`,
+`CBMS_PAN`) are given. The JSON API is in [src/app.mjs](examples/express-pos/src/app.mjs).
+
+## CLI
+
+The `cbms` command (after `npm run build`) works on your app's own storage through a config module
+whose default export is the `Cbms` config, plus an optional `close` export:
+
+```js
+// cbms.config.mjs
+import { MongoClient } from 'mongodb';
+import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
+const client = await MongoClient.connect(process.env.MONGO_URL);
+export default { env: 'live', storage: mongoAdapter({ db: client.db('shop') }), credentials: (t) => vault.get(t) };
+export const close = () => client.close();
+```
+
+| Command | Does |
+|:-|:-|
+| `cbms status` | Counts per state, health, oldest unsynced bill, calendar days left. Exit 1 when down |
+| `cbms list [--state FAILED,REJECTED]` | Bills in those states, with the last error |
+| `cbms show <id>` | One bill: state, last IRD code, payload, audit trail |
+| `cbms sync` | One sending pass, for cron. Exit 1 when CBMS did not answer |
+| `cbms retry <id>`, `cbms retry --all` | Send FAILED or REJECTED bills again |
+| `cbms resume` | After fixing the IRD password, un-pause the tenant |
+| `cbms test-login --url <url>` | Check a login without storing anything (see below) |
+| `cbms calendar` | When the BS table runs out (works without a config) |
+
+`--tenant`, `--json`, `--actor` and `--verbose` work everywhere; `cbms help` lists everything. The
+password is read only from the config or `$CBMS_PASS`, never from a flag.
+
+**test-login is an assumption until M0.** It sends a credit note for an invoice that cannot exist,
+with zero amounts. A wrong login should get code 100; a right one 105 (or 101), meaning CBMS refused
+the return and stored nothing. That relies on CBMS checking the login before the original bill,
+which only the sandbox can confirm. Until then it refuses any non-local URL without
+`--confirm-remote`, and warns loudly if a server ever answers 200 (it saved the probe).
+
+The example ships [a config for the CLI](examples/express-pos/cbms.config.mjs) that reads the POS's
+MongoDB; a test runs the POS and the CLI on one database.
+
+Other local tools: `npm run mock` (fake CBMS on port 8080), `node scripts/smoke.mjs` (after a build).
 
 ## Open questions and where each one is switched
 
@@ -145,7 +194,8 @@ year, the config entry is accepted only when it matches exactly, so it can stay 
 - **Logs mask `username` as well as `password`**, plus any password the SDK has seen inside text.
   A password your credential resolver puts in an error message before the SDK has ever seen it
   cannot be recognised, so keep secrets out of resolver errors.
-- Not built yet: `numbering.next()`, `formatBillDates()`, the CLI, reports, SQLite and Postgres adapters.
+- Not built yet: `numbering.next()` (the example POS numbers bills by timestamp, which is not the
+  gap-free series per fiscal year a real POS needs), reports, SQLite and Postgres adapters.
 
 ## Development
 

@@ -10,7 +10,9 @@
     "packages/cbms-mock-server",
     "packages/cbms-adapters",
     "packages/cbms-sync",
-    "packages/cbms"
+    "packages/cbms",
+    "packages/cbms-cli",
+    "examples/express-pos"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
@@ -20,7 +22,8 @@
     "gen:bs-table": "node scripts/gen-bs-table.mjs",
     "mock": "node packages/cbms-mock-server/bin/cbms-mock-server.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "spike": "node spike/m0-sandbox.mjs"
+    "spike": "node spike/m0-sandbox.mjs",
+    "demo": "npm run build && npm start -w express-pos"
   },
   "engines": {
     "node": ">=22"

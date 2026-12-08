@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example POS</title>
+<style>
+  :root { --ink: #1d2433; --muted: #667085; --line: #d9dee7; --bg: #f6f7f9; --ok: #157f3b; --warn: #a15c00; --bad: #b42318; --accent: #1f5eff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  main { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 20px; padding: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.small { padding: 2px 8px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .items td { border: 0; padding: 3px 2px; }
+  #bill-table { table-layout: fixed; }
+  #bill-table td { overflow-wrap: anywhere; }
+  .num { text-align: right; white-space: nowrap; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .state { font-size: 12px; font-weight: 600; }
+  .msg { margin-top: 10px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  #print { display: none; position: fixed; inset: 0; background: rgba(20, 24, 33, .45); padding: 30px; overflow: auto; }
+  #print .paper { max-width: 520px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
+  #print .copy { text-align: center; font-weight: 700; border: 1px solid var(--ink); padding: 2px; margin-bottom: 8px; }
+  @media print { body * { visibility: hidden; } #print, #print * { visibility: visible; } #print { position: absolute; background: none; padding: 0; } .noprint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shop">Example POS</h1>
+  <span class="chip" id="health">health</span>
+  <span class="chip" id="counts">...</span>
+  <span class="chip" id="calendar">...</span>
+  <label class="row" id="net-wrap" style="display:none;margin:0"><input type="checkbox" id="net" style="width:auto" checked> Internet to CBMS</label>
+  <span class="muted">Bills go to a mock CBMS, never to the IRD.</span>
+</header>
+
+<main>
+  <section>
+    <h2>New bill</h2>
+    <label for="buyer">Buyer name</label>
+    <input id="buyer" value="Cash customer">
+    <label for="pan">Buyer PAN (optional, 9 digits)</label>
+    <input id="pan" inputmode="numeric" maxlength="9">
+    <label>Items (price in rupees, before VAT)</label>
+    <table class="items"><tbody id="items"></tbody></table>
+    <button id="add" type="button">Add item</button>
+    <label for="discount">Bill discount (Rs, before VAT)</label>
+    <input id="discount" placeholder="0">
+    <div class="row" style="margin-top:14px"><button class="primary" id="issue" type="button">Issue bill</button></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content:space-between">
+      <h2>Bills this fiscal year</h2>
+      <div class="row"><label for="reason" style="margin:0">Return reason</label><input id="reason" value="Customer returned the goods" style="width:220px"></div>
+    </div>
+    <table id="bill-table">
+      <colgroup><col style="width:22%"><col style="width:17%"><col style="width:19%"><col style="width:12%"><col style="width:15%"><col style="width:15%"></colgroup>
+      <thead><tr><th>Number</th><th>Date (BS / AD)</th><th>Buyer</th><th class="num">Total Rs</th><th>CBMS</th><th></th></tr></thead>
+      <tbody id="bills"></tbody>
+    </table>
+    <p class="muted">PENDING bills are stored and go to CBMS in the background. Switch the internet off above to see them wait, then drain in order.</p>
+  </section>
+</main>
+
+<div id="print"><div class="paper" id="paper"></div></div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let shownBills = '';
+  const STATE_CLASS = { SYNCED: 'ok', PENDING: 'warn', RETRYING: 'warn', WAITING_ORIGINAL: 'warn', PAUSED_AUTH: 'bad', FAILED: 'bad', REJECTED: 'bad' };
+
+  // "12.5" -> 1250 paisa, exactly (no float maths).
+  function toPaisa(text) {
+    const t = String(text).trim() || '0';
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
+    const [rupees, paisa = ''] = t.split('.');
+    return Number(rupees) * 100 + Number((paisa + '00').slice(0, 2));
+  }
+
+  async function api(method, path, body) {
+    const res = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { data });
+    return data;
+  }
+
+  function showError(error) {
+    const issues = (error.data && error.data.issues) || [];
+    $('#msg').innerHTML = `<span class="bad">${esc(error.message)}</span>` +
+      (issues.length ? '<ul>' + issues.map((i) => `<li>${esc(i.path)}: ${esc(i.message)}</li>`).join('') + '</ul>' : '');
+  }
+
+  function addItem(name = '', qty = '1', price = '', tax = 'VAT') {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input class="name" placeholder="Item"></td>
+      <td style="width:70px"><input class="qty" inputmode="decimal"></td>
+      <td style="width:100px"><input class="price" inputmode="decimal" placeholder="Rs"></td>
+      <td style="width:100px"><select class="tax"><option>VAT</option><option>EXEMPT</option><option>EXPORT</option></select></td>
+      <td><button class="small" type="button" title="Remove">x</button></td>`;
+    tr.querySelector('.name').value = name;
+    tr.querySelector('.qty').value = qty;
+    tr.querySelector('.price').value = price;
+    tr.querySelector('.tax').value = tax;
+    tr.querySelector('button').onclick = () => tr.remove();
+    $('#items').append(tr);
+  }
+
+  async function issue() {
+    $('#msg').textContent = '';
+    const lines = [...$('#items').children].map((tr) => ({
+      name: tr.querySelector('.name').value,
+      qty: Number(tr.querySelector('.qty').value),
+      unitPrice: toPaisa(tr.querySelector('.price').value),
+      tax: tr.querySelector('.tax').value,
+    }));
+    if (lines.some((l) => Number.isNaN(l.unitPrice))) return showError(new Error('Prices are rupees with at most 2 decimals, like 250 or 12.50'));
+    const discount = toPaisa($('#discount').value);
+    if (Number.isNaN(discount)) return showError(new Error('Discount is rupees with at most 2 decimals'));
+    const pan = $('#pan').value.trim();
+    try {
+      const bill = await api('POST', '/api/invoices', { buyer: { name: $('#buyer').value, ...(pan ? { pan } : {}) }, lines, discount });
+      $('#msg').innerHTML = `Issued <b>${esc(bill.number)}</b> for Rs ${esc(bill.total)}: stored, <span class="state warn">${esc(bill.state)}</span> until CBMS confirms.`;
+      $('#items').innerHTML = '';
+      addItem();
+      $('#discount').value = '';
+      refresh();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function act(action, id) {
+    try {
+      if (action === 'print') return showPrint(await api('POST', `/api/bills/${id}/print`, {}));
+      if (action === 'return') await api('POST', `/api/bills/${id}/return`, { reason: $('#reason').value });
+      if (action === 'retry') await api('POST', `/api/bills/${id}/retry`, {});
+      refresh();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  function showPrint(b) {
+    $('#paper').innerHTML = `
+      ${b.label ? `<div class="copy">${esc(b.label)}</div>` : ''}
+      <div style="text-align:center"><b>${esc(b.shopName)}</b><br>PAN ${esc(b.sellerPan)}<br><b>${esc(b.title)}</b></div>
+      <p>No. ${esc(b.number)}${b.refNumber ? ` (for invoice ${esc(b.refNumber)})` : ''}<br>
+      Date: ${esc(b.dates.bs)} BS (${esc(b.dates.ad)} AD) ${esc(b.dates.time)}<br>
+      Buyer: ${esc(b.buyer.name)}${b.buyer.pan ? `, PAN ${esc(b.buyer.pan)}` : ''}</p>
+      <table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>
+      ${b.lines.map((l) => `<tr><td>${esc(l.name)}${l.tax !== 'VAT' ? ` (${esc(l.tax)})` : ''}</td><td class="num">${esc(l.qty)}</td><td class="num">${esc(l.unitPrice)}</td><td class="num">${esc(l.amount)}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="num">Sub-total (before VAT, after discount): ${esc(b.net)}<br>VAT 13%: ${esc(b.vat)}<br><b>Total: Rs ${esc(b.total)}</b></p>
+      <div class="row noprint" style="justify-content:flex-end"><button type="button" onclick="window.print()">Print</button><button type="button" id="close">Close</button></div>`;
+    $('#print').style.display = 'block';
+    $('#close').onclick = () => ($('#print').style.display = 'none');
+    refresh();
+  }
+
+  async function refresh() {
+    try {
+      const [s, bills] = await Promise.all([api('GET', '/api/status'), api('GET', '/api/bills')]);
+      $('#shop').textContent = s.shopName;
+      $('#health').innerHTML = `CBMS <b class="${s.health === 'ok' ? 'ok' : s.health === 'down' ? 'bad' : 'warn'}">${esc(s.health)}</b>`;
+      $('#counts').textContent = `synced ${s.status.synced}, waiting ${s.status.unsynced}, failed ${s.status.failed + s.status.rejected}`;
+      $('#calendar').innerHTML = `BS calendar to ${esc(s.calendar.lastSupportedBs)}: <span class="${s.calendar.daysLeft <= 60 ? 'warn' : ''}">${esc(s.calendar.daysLeft)} days left</span>`;
+      if (s.network !== null) {
+        $('#net-wrap').style.display = 'flex';
+        if (document.activeElement !== $('#net')) $('#net').checked = s.network;
+      }
+      // Redraw only on change, so buttons are not replaced under the cashier's pointer.
+      const key = JSON.stringify(bills);
+      if (key === shownBills) return;
+      shownBills = key;
+      $('#bills').innerHTML = bills.map((b) => `<tr>
+        <td>${b.kind === 'RETURN' ? 'Credit ' : ''}${esc(b.number)}${b.refNumber ? `<div class="muted">for ${esc(b.refNumber)}</div>` : ''}</td>
+        <td>${esc(b.dates.bs)}<div class="muted">${esc(b.dates.ad)} ${esc(b.dates.time)}</div></td>
+        <td>${esc(b.buyer.name)}</td>
+        <td class="num">${b.kind === 'RETURN' ? '-' : ''}${esc(b.total)}</td>
+        <td><span class="state ${STATE_CLASS[b.state] || ''}">${esc(b.state)}</span>${b.lastError ? `<div class="muted">${esc(b.lastError)}</div>` : ''}</td>
+        <td class="row">
+          <button class="small" data-act="print" data-id="${esc(b.id)}">Print</button>
+          ${b.kind === 'BILL' ? `<button class="small" data-act="return" data-id="${esc(b.id)}">Return</button>` : ''}
+          ${b.state === 'FAILED' || b.state === 'REJECTED' ? `<button class="small" data-act="retry" data-id="${esc(b.id)}">Retry</button>` : ''}
+        </td></tr>`).join('') || '<tr><td colspan="6" class="muted">No bills yet.</td></tr>';
+    } catch (error) {
+      $('#health').innerHTML = '<b class="bad">POS server unreachable</b>';
+    }
+  }
+
+  $('#bills').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-act]');
+    if (button) act(button.dataset.act, button.dataset.id);
+  });
+  $('#net').onchange = () => api('POST', '/api/network', { online: $('#net').checked }).then(refresh);
+  $('#add').onclick = () => addItem();
+  $('#issue').onclick = issue;
+  addItem('Rice 25kg', '2', '2500');
+  addItem('Vegetables', '1', '300', 'EXEMPT');
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>

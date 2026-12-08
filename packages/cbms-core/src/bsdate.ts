@@ -243,6 +243,26 @@ export function fiscalYearStart(fiscalYear: string): number {
   return start;
 }
 
+export interface BillDates {
+  /** BS date, `YYYY.MM.DD`. */
+  bs: string;
+  /** AD date in Nepal, `YYYY-MM-DD`. */
+  ad: string;
+  /** Time in Nepal, `HH:mm`. */
+  time: string;
+}
+
+/** Both dates for a printed bill (the IRD expects BS and AD), from a record or an instant. */
+export function formatBillDates(source: Date | { issuedAt: Date }, calendar: BsCalendar = defaultCalendar): BillDates {
+  const instant = source instanceof Date ? source : source.issuedAt;
+  const t = nepalDateTime(instant);
+  return {
+    bs: formatBsDate(calendar.toBs(t)),
+    ad: formatCivil(t),
+    time: `${p2(t.hh)}:${p2(t.mi)}`,
+  };
+}
+
 /** `YYYY.MM.DD`, the IRD date format (spec sample `2074.07.06`). */
 export function formatBsDate(bs: BsDate): string {
   return `${p4(bs.y)}.${p2(bs.m)}.${p2(bs.d)}`;
