@@ -29,7 +29,7 @@
     "spike": "node spike/m0-sandbox.mjs",
     "demo": "npm run build && npm start -w express-pos",
     "changeset": "changeset",
-    "version-packages": "changeset version"
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund"
   },
   "engines": {
     "node": ">=20.19.0"

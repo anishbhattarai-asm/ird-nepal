@@ -15,6 +15,11 @@
   ],
   "author": "Anish Bhattarai",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anishbhattarai-asm/ird-nepal.git",
+    "directory": "packages/cbms-core"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

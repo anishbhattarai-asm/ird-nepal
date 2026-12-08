@@ -1,5 +1,7 @@
 # @nepalkit/cbms-core
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 The pure logic of the CBMS SDK: no network, no database, so it also runs in a browser (for a live
 tax preview in a POS screen). Its only dependency is zod. Unofficial.
 

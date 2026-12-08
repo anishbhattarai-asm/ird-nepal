@@ -1,5 +1,7 @@
 # @nepalkit/cbms-sync
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 The `Cbms` class: the outbox and the worker that sends it to the IRD. Unofficial.
 
 - **Store first, send second.** `issueInvoice()` and `issueCreditNote()` validate, freeze and store the

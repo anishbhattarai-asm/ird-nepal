@@ -9,6 +9,6 @@
   "updateInternalDependencies": "patch",
   "ignore": ["pos-shared", "express-pos", "electron-offline-pos"],
   "privatePackages": { "version": true, "tag": false },
-  "stagedPublishing": true,
+  "stagedPublishing": false,
   "format": false
 }

@@ -1,5 +1,7 @@
 # @nepalkit/cbms-client
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 A thin client for the IRD CBMS API's two endpoints, `/api/bill` and `/api/billreturn`: one request
 in, one typed result out, never a retry (the sync engine owns those). Unofficial.
 

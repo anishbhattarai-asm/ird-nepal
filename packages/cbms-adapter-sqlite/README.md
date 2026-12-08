@@ -1,5 +1,7 @@
 # @nepalkit/cbms-adapter-sqlite
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 SQLite storage for the CBMS SDK, on Node's built-in `node:sqlite`: no native module to build. For an
 offline desktop POS (Electron) or a single-server shop. Unofficial.
 

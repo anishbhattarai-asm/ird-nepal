@@ -18,7 +18,7 @@ Documentation: [docs/](docs/README.md) (start with [getting started](docs/gettin
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
 | M6 SQLite + Postgres adapters, Electron offline example | Done: both adapters pass the shared storage suite; the Electron example is tested under Node, its window not run here |
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
-| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets, CI on Node 22 and 24 ([releasing](docs/releasing.md)) |
+| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets in beta pre mode (0.1.0-beta.0), CI on Node 22 and 24, a release workflow with npm trusted publishing, off until enabled ([releasing](docs/releasing.md)) |
 
 287 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against

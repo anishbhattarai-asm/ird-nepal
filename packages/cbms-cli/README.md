@@ -1,5 +1,7 @@
 # @nepalkit/cbms-cli
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 The `cbms` command, for the people who run a CBMS integration. Unofficial.
 
 ```sh

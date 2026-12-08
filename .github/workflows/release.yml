@@ -1,0 +1,111 @@
+name: Release
+
+# Changesets on every push to main. While .changeset/ holds changesets, the version job keeps a
+# "Version packages" pull request up to date; merging it makes the next run publish the new versions
+# to npm with trusted publishing (OIDC, no npm token). Only the publish job can get an npm token.
+# Off until the repository variable RELEASE_ENABLED is "true". See docs/releasing.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+jobs:
+  select-mode:
+    if: vars.RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - id: select-mode
+        uses: changesets/action/select-mode@v2
+
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit the version changes
+      pull-requests: write # open or update the Version packages pull request
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: changesets/action/version@v2
+        with:
+          script: npm run version-packages # changeset version, then refresh package-lock.json
+          commit-message: Version packages
+          pr-title: Version packages
+
+  pack:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check # typecheck, all tests, build, smoke test of the built packages
+      - id: pack
+        uses: changesets/action/pack@v2
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    # No `environment:` here: GitHub Free cannot configure environments on a private repository, so
+    # one would add no approval step. The release decision is merging the Version packages PR.
+    permissions:
+      contents: write # push the release git tags
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # ships npm 11.21; trusted publishing needs npm 11.5.1 and Node 22.14
+          check-latest: true
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - run: npm ci --ignore-scripts # nothing runs install scripts in the job that can publish
+      - uses: changesets/action/publish@v2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+          create-github-releases: false # git tags only

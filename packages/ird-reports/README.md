@@ -1,5 +1,7 @@
 # @nepalkit/ird-reports
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 The books a Nepali VAT-registered shop keeps, as JSON, CSV and XLSX, with BS and AD dates. Unofficial.
 
 | Function | Data from |

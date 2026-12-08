@@ -708,7 +708,7 @@ it comes from are dev dependencies used to generate and test it.
 | M4  | CLI + Express example                                | `cbms test-login`, `cbms status`, `cbms retry`; example POS works end to end on sandbox.             | Done against the mock; sandbox part waits for M0 |
 | M5  | `ird-reports`                                        | Sales/purchase/credit books + IRD Excel matching the current template.                               | Books and sync report done; IRD Excel waits for the template |
 | M6  | SQLite + Postgres adapters, Electron offline example | Conformance suite green on all adapters.                                                             | Done |
-| M7  | v1.0 publish                                         | Docs site, README in English + Nepali summary.                                                       | Prepared (docs, changesets, CI); not published |
+| M7  | v1.0 publish                                         | Docs site, README in English + Nepali summary.                                                       | Prepared (docs, changesets in beta pre mode, CI, trusted-publishing release workflow); not published |
 
 **M0 comes first on purpose.** Every ⚠️ in this doc is a guess until the sandbox confirms it. Until
 then each guess is a config switch (README, "Open questions and where each one is switched").

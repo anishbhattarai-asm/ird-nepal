@@ -1,5 +1,7 @@
 # @nepalkit/cbms-adapters
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 Storage for the CBMS SDK, and the conformance suite every adapter must pass. Unofficial.
 
 | Import | For |

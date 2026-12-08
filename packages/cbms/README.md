@@ -1,5 +1,7 @@
 # @nepalkit/cbms
 
+> **Beta: not yet verified against the IRD sandbox.**
+
 The CBMS SDK in one import: everything from `cbms-core`, `cbms-client` and `cbms-sync`. Issue sales
 bills and credit notes for Nepal's IRD Central Billing Monitoring System (CBMS); they are validated,
 frozen and stored first, then sent to the IRD in the background, safely across outages and retries.
