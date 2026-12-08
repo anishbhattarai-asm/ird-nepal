@@ -37,11 +37,41 @@ export type SendResult =
   | { ok: true; irdCode: number; duplicate: boolean; httpStatus: number }
   | { ok: false; error: AuthError | DataError | NeedsOriginalError | TransientError; httpStatus?: number };
 
-/** One request in, one typed result out. No retries here: those live in the sync engine. Never throws. */
+/**
+ * One request in, one typed result out. No retries here: those live in the sync engine.
+ * Never throws, except a ConfigError from the IRD guard (see assertIrdAllowed).
+ */
 export interface CbmsClient {
   readonly baseUrl: string;
   sendBill(body: WireBill): Promise<SendResult>;
   sendReturn(body: WireReturn): Promise<SendResult>;
+}
+
+/** Name of the env var that switches the IRD guard on. Tests and examples set it to "1". */
+export const IRD_GUARD_ENV = 'CBMS_IRD_GUARD';
+/** Name of the env var that lets a guarded process reach an IRD host anyway. */
+export const IRD_ALLOW_ENV = 'CBMS_ALLOW_IRD';
+
+const env = (): Record<string, string | undefined> => globalThis.process?.env ?? {};
+
+/** True for any URL or host name that contains ird.gov.np, in any letter case. */
+export function isIrdUrl(url: string): boolean {
+  return url.toLowerCase().includes('ird.gov.np');
+}
+
+/**
+ * The IRD guard. When $CBMS_IRD_GUARD is "1" (tests and the examples set it), any URL containing
+ * ird.gov.np throws a ConfigError unless $CBMS_ALLOW_IRD is "1". The client checks when it is
+ * created and again before building each request, so a guarded process cannot reach the IRD by
+ * accident. Production apps do not set CBMS_IRD_GUARD and are unaffected.
+ */
+export function assertIrdAllowed(url: string): void {
+  const e = env();
+  if (e[IRD_GUARD_ENV] === '1' && isIrdUrl(url) && e[IRD_ALLOW_ENV] !== '1') {
+    throw new ConfigError(
+      `Refusing ${url}: the IRD guard is on (${IRD_GUARD_ENV}=1) and this is an IRD host. Set ${IRD_ALLOW_ENV}=1 only if reaching the IRD is really intended.`,
+    );
+  }
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
@@ -52,6 +82,7 @@ function resolveBaseUrl(options: CbmsClientOptions): string {
   if (raw === undefined) {
     throw new ConfigError('The CBMS sandbox URL is not in the IRD spec: pass baseUrl for env "sandbox"');
   }
+  assertIrdAllowed(raw);
   let url: URL;
   try {
     url = new URL(raw);
@@ -131,6 +162,8 @@ export function createCbmsClient(options: CbmsClientOptions): CbmsClient {
   if (typeof doFetch !== 'function') throw new ConfigError('No fetch available: use Node 22+ or pass options.fetch');
 
   async function send(endpoint: Endpoint, body: WireBill | WireReturn): Promise<SendResult> {
+    // Checked again here, before the body is serialized, in case the guard was switched on later.
+    assertIrdAllowed(baseUrl);
     const signal = AbortSignal.timeout(timeoutMs);
     let response: Response;
     try {

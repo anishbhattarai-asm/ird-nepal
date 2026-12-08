@@ -1,7 +1,10 @@
 import { AuthError, ConfigError, DataError, NeedsOriginalError, TransientError, prepareInvoice, toWireBill, toWireReturn, type WireReturn } from '@cbms-local/cbms-core';
 import { SPEC_TEST_USER, startMockServer, type MockServer } from '@cbms-local/cbms-mock-server';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createCbmsClient, interpretResponse, parseIrdCode, type CbmsClient } from '../src/index.js';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LIVE_BASE_URL, createCbmsClient, interpretResponse, isIrdUrl, parseIrdCode, type CbmsClient } from '../src/index.js';
 
 let server: MockServer;
 let client: CbmsClient;
@@ -127,17 +130,90 @@ describe('against the mock IRD', () => {
   });
 });
 
-describe('configuration', () => {
-  it('live defaults to the spec host', () => {
-    expect(createCbmsClient({ env: 'live' }).baseUrl).toBe('https://cbapi.ird.gov.np');
+// Every test here that could resolve to the live IRD URL injects this fetch, so even a broken guard
+// could not send anything.
+const neverFetch = (() => {
+  throw new Error('fetch must never be called in this test');
+}) as unknown as typeof fetch;
+
+describe('IRD guard', () => {
+  afterEach(() => {
+    delete process.env.CBMS_ALLOW_IRD;
   });
 
+  it('is on in every test process', () => {
+    expect(process.env.CBMS_IRD_GUARD).toBe('1');
+  });
+
+  it('refuses the live default and any URL on an IRD host when the client is created', () => {
+    expect(() => createCbmsClient({ env: 'live', fetch: neverFetch })).toThrow(/IRD guard is on/);
+    expect(() => createCbmsClient({ env: 'sandbox', baseUrl: 'https://cbapi.ird.gov.np.invalid', fetch: neverFetch })).toThrow(ConfigError);
+    expect(() => createCbmsClient({ env: 'sandbox', baseUrl: 'HTTPS://SANDBOX.IRD.GOV.NP.INVALID/api', fetch: neverFetch })).toThrow(/CBMS_ALLOW_IRD=1/);
+    expect(isIrdUrl('https://example.invalid/ird-gov-np')).toBe(false);
+  });
+
+  it('allows the IRD only with the explicit flag; the live default is the IRD host', () => {
+    process.env.CBMS_ALLOW_IRD = '1';
+    expect(createCbmsClient({ env: 'live', fetch: neverFetch }).baseUrl).toBe(LIVE_BASE_URL);
+    expect(isIrdUrl(LIVE_BASE_URL)).toBe(true);
+  });
+
+  it('checks again before building a request, without reading the body', async () => {
+    process.env.CBMS_ALLOW_IRD = '1';
+    const client = createCbmsClient({ env: 'sandbox', baseUrl: 'https://cbapi.ird.gov.np.invalid', fetch: neverFetch });
+    delete process.env.CBMS_ALLOW_IRD;
+    const body = wireBill();
+    Object.defineProperty(body, 'password', {
+      enumerable: true,
+      get() {
+        throw new Error('the request body was built');
+      },
+    });
+    await expect(client.sendBill(body)).rejects.toThrow(/IRD guard is on/);
+  });
+
+  it('the test process also blocks IRD hosts in fetch and DNS, for code that skips the client', async () => {
+    await expect(fetch('https://cbapi.ird.gov.np.invalid/api/bill', { method: 'POST' })).rejects.toThrow(/IRD guard: tests must not contact/);
+    const { lookup } = await import('node:dns/promises');
+    await expect(lookup('cbapi.ird.gov.np.invalid')).rejects.toThrow(/IRD guard/);
+    const dns = await import('node:dns');
+    const error = await new Promise((resolve) => dns.lookup('cbapi.ird.gov.np.invalid', (e) => resolve(e)));
+    expect(String(error)).toMatch(/IRD guard/);
+  });
+
+  it('no test, example or script names a real IRD host', () => {
+    const root = fileURLToPath(new URL('../../../', import.meta.url));
+    // A real IRD host: the IRD domain not followed by .invalid (which can never resolve).
+    const realIrdHost = /ird\.gov\.np(?!\.invalid)/i;
+    // The one allowed place: the client source, which defines LIVE_BASE_URL and the guard.
+    const allowed = join(root, 'packages', 'cbms-client', 'src', 'index.ts');
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        if (name === 'node_modules' || name === 'dist' || name === '.git') continue;
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(ts|mts|js|mjs|cjs|json|html)$/.test(name) && path !== allowed) {
+          readFileSync(path, 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+              if (realIrdHost.test(line)) offenders.push(relative(root, path) + ':' + (i + 1));
+            });
+        }
+      }
+    };
+    for (const dir of ['packages', 'examples', 'scripts', 'spike']) walk(join(root, dir));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('configuration', () => {
   it('sandbox needs an explicit URL', () => {
     expect(() => createCbmsClient({ env: 'sandbox' })).toThrow(ConfigError);
   });
 
   it('refuses plain http except on localhost', () => {
-    expect(() => createCbmsClient({ env: 'live', baseUrl: 'http://202.166.207.75:8090' })).toThrow(/https/);
+    expect(() => createCbmsClient({ env: 'live', baseUrl: 'http://192.0.2.10:8090' })).toThrow(/https/); // RFC 5737 documentation address
     expect(createCbmsClient({ env: 'sandbox', baseUrl: 'http://localhost:8080/' }).baseUrl).toBe('http://localhost:8080');
     expect(() => createCbmsClient({ env: 'live', baseUrl: 'https://u:p@example.com' })).toThrow(ConfigError);
   });

@@ -190,13 +190,21 @@ describe('when things go wrong', () => {
 });
 
 describe('settings', () => {
+  it('refuses an IRD host even with CBMS_ALLOW_REMOTE, unless CBMS_ALLOW_IRD=1 too', () => {
+    const login = { CBMS_USER: 'u', CBMS_PASS: 'p', CBMS_PAN: '123456789' };
+    expect(() => settingsFromEnv({ CBMS_URL: 'https://cbapi.ird.gov.np.invalid', CBMS_ALLOW_REMOTE: '1', ...login })).toThrow(/CBMS_ALLOW_IRD=1/);
+    expect(() => settingsFromEnv({ CBMS_URL: 'https://CBAPI.IRD.GOV.NP.INVALID' })).toThrow(/is an IRD server/);
+    const allowed = settingsFromEnv({ CBMS_URL: 'https://cbapi.ird.gov.np.invalid', CBMS_ALLOW_REMOTE: '1', CBMS_ALLOW_IRD: '1', ...login });
+    expect(allowed.cbmsUrl).toBe('https://cbapi.ird.gov.np.invalid');
+  });
+
   it('defaults to the mock and its public test login', () => {
     expect(settingsFromEnv({})).toMatchObject({ port: 3000, mockPort: 8080, cbmsUrl: undefined, credentials: MOCK_LOGIN });
   });
 
   it('refuses a non-local CBMS unless explicitly allowed, and then needs a real login', () => {
-    expect(() => settingsFromEnv({ CBMS_URL: 'https://cbapi.ird.gov.np' })).toThrow(/CBMS_ALLOW_REMOTE=1/);
-    expect(() => settingsFromEnv({ CBMS_URL: 'https://cbapi.ird.gov.np', CBMS_ALLOW_REMOTE: '1' })).toThrow(/CBMS_USER, CBMS_PASS and CBMS_PAN/);
+    expect(() => settingsFromEnv({ CBMS_URL: 'https://cbms.example.invalid' })).toThrow(/CBMS_ALLOW_REMOTE=1/);
+    expect(() => settingsFromEnv({ CBMS_URL: 'https://cbms.example.invalid', CBMS_ALLOW_REMOTE: '1' })).toThrow(/CBMS_USER, CBMS_PASS and CBMS_PAN/);
     const ok = settingsFromEnv({ CBMS_URL: 'https://example.invalid', CBMS_ALLOW_REMOTE: '1', CBMS_USER: 'u', CBMS_PASS: 'p', CBMS_PAN: '123456789' });
     expect(ok.credentials).toEqual({ username: 'u', password: 'p', sellerPan: '123456789' });
     expect(settingsFromEnv({ CBMS_URL: 'http://localhost:9000' }).cbmsUrl).toBe('http://localhost:9000');

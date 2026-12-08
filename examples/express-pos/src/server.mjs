@@ -12,6 +12,9 @@ import { createApp } from './app.mjs';
 import { switchableClient } from './network.mjs';
 import { settingsFromEnv } from './settings.mjs';
 
+// The SDK's IRD guard: a URL on an IRD host throws before any request is built, unless CBMS_ALLOW_IRD=1.
+process.env.CBMS_IRD_GUARD = '1';
+
 let settings;
 try {
   settings = settingsFromEnv(process.env);

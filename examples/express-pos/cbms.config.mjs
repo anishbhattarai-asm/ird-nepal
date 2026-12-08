@@ -10,6 +10,9 @@ import { MongoClient } from 'mongodb';
 import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
 import { settingsFromEnv } from './src/settings.mjs';
 
+// The SDK's IRD guard: a URL on an IRD host throws before any request is built, unless CBMS_ALLOW_IRD=1.
+process.env.CBMS_IRD_GUARD = '1';
+
 const settings = settingsFromEnv(process.env);
 if (!settings.mongoUrl) throw new Error('Set MONGO_URL: the CLI must read the same database as the POS');
 

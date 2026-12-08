@@ -197,6 +197,17 @@ year, the config entry is accepted only when it matches exactly, so it can stay 
 - Not built yet: `numbering.next()` (the example POS numbers bills by timestamp, which is not the
   gap-free series per fiscal year a real POS needs), reports, SQLite and Postgres adapters.
 
+## IRD guard
+
+Nothing in this repo's tests or examples may reach an IRD server. With `CBMS_IRD_GUARD=1`, the
+client throws a ConfigError for any URL on an IRD host, when it is created and again before each
+request is built, unless `CBMS_ALLOW_IRD=1` is also set. Every test worker switches the guard on
+([vitest.setup.ts](vitest.setup.ts)) and also refuses IRD hosts in `fetch` and in DNS lookups; the
+example POS and its CLI config switch it on too, and the POS refuses an IRD `CBMS_URL` without
+`CBMS_ALLOW_IRD=1`. A test fails if any test, example or script contains a real IRD host name;
+tests use `cbapi.ird.gov.np.invalid`, which can never resolve. Production apps do not set
+`CBMS_IRD_GUARD` and are unaffected.
+
 ## Development
 
 ```sh
