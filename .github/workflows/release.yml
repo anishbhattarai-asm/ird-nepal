@@ -2,7 +2,8 @@ name: Release
 
 # Changesets on every push to main. While .changeset/ holds changesets, the version job keeps a
 # "Version packages" pull request up to date; merging it makes the next run publish the new versions
-# to npm with trusted publishing (OIDC, no npm token). Only the publish job can get an npm token.
+# to npm with trusted publishing (OIDC, no npm token) and provenance, after approval in the
+# npm-publish environment. Only the publish job can get an npm token.
 # Off until the repository variable RELEASE_ENABLED is "true". See docs/releasing.md.
 
 on:
@@ -89,11 +90,15 @@ jobs:
   publish:
     needs: pack
     runs-on: ubuntu-latest
-    # No `environment:` here: GitHub Free cannot configure environments on a private repository, so
-    # one would add no approval step. The release decision is merging the Version packages PR.
+    # Waits for a required reviewer's approval. The environment must exist with its reviewer before
+    # RELEASE_ENABLED is set: a missing one would be created on the fly, without protection. Each
+    # package's trusted publisher on npm names this environment too.
+    environment: npm-publish
     permissions:
       contents: write # push the release git tags
-      id-token: write # npm trusted publishing
+      id-token: write # npm trusted publishing and provenance
+    env:
+      NPM_CONFIG_PROVENANCE: 'true' # fail rather than publish without provenance
     steps:
       - uses: actions/checkout@v7
         with:
