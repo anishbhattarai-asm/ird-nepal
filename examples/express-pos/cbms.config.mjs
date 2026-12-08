@@ -3,12 +3,12 @@
 //   MONGO_URL=mongodb://localhost:27017 npm start -w express-pos
 //   MONGO_URL=mongodb://localhost:27017 npx cbms status --config examples/express-pos/cbms.config.mjs
 //
-// It uses the same environment variables as the POS (see src/settings.mjs). Without CBMS_URL it
+// It uses the same environment variables as the POS (see pos-shared/src/settings.mjs). Without CBMS_URL it
 // talks to the POS's built-in mock CBMS on MOCK_PORT, so `cbms sync` only works while the POS runs.
 
 import { MongoClient } from 'mongodb';
 import { mongoAdapter } from '@cbms-local/cbms-adapters/mongodb';
-import { settingsFromEnv } from './src/settings.mjs';
+import { settingsFromEnv } from 'pos-shared/settings';
 
 // The SDK's IRD guard: a URL on an IRD host throws before any request is built, unless CBMS_ALLOW_IRD=1.
 process.env.CBMS_IRD_GUARD = '1';

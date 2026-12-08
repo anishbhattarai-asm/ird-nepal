@@ -14,7 +14,9 @@
     "packages/cbms",
     "packages/ird-reports",
     "packages/cbms-cli",
-    "examples/express-pos"
+    "examples/pos-shared",
+    "examples/express-pos",
+    "examples/electron-offline-pos"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

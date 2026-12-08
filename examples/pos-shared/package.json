@@ -1,0 +1,18 @@
+{
+  "name": "pos-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The example POS shared by the Express and Electron examples: a transport-neutral service, settings, and the web page",
+  "type": "module",
+  "exports": {
+    "./service": "./src/service.mjs",
+    "./settings": "./src/settings.mjs",
+    "./network": "./src/network.mjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@cbms-local/cbms": "0.0.0"
+  }
+}

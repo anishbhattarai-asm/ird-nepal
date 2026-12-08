@@ -13,9 +13,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 // @ts-expect-error plain JS example modules
 import { createApp } from '../src/app.mjs';
 // @ts-expect-error plain JS example modules
-import { switchableClient } from '../src/network.mjs';
+import { switchableClient } from 'pos-shared/network';
 // @ts-expect-error plain JS example modules
-import { MOCK_LOGIN, settingsFromEnv } from '../src/settings.mjs';
+import { MOCK_LOGIN, settingsFromEnv } from 'pos-shared/settings';
 
 let mock: MockServer;
 beforeAll(async () => {

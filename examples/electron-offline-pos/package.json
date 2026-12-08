@@ -1,0 +1,24 @@
+{
+  "name": "electron-offline-pos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Example offline desktop POS on Electron: bills in a local SQLite file, synced to CBMS in the background (mock CBMS by default)",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=23.4.0"
+  },
+  "dependencies": {
+    "@cbms-local/cbms": "0.0.0",
+    "@cbms-local/cbms-adapter-sqlite": "0.0.0",
+    "@cbms-local/cbms-mock-server": "0.0.0",
+    "pos-shared": "0.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

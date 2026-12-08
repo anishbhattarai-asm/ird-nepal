@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Example POS</title>
+<style>
+  :root { --ink: #1d2433; --muted: #667085; --line: #d9dee7; --bg: #f6f7f9; --ok: #157f3b; --warn: #a15c00; --bad: #b42318; --accent: #1f5eff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  main { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 20px; padding: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.small { padding: 2px 8px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .items td { border: 0; padding: 3px 2px; }
+  #bill-table { table-layout: fixed; }
+  #bill-table td { overflow-wrap: anywhere; }
+  .num { text-align: right; white-space: nowrap; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .state { font-size: 12px; font-weight: 600; }
+  .msg { margin-top: 10px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  #print { display: none; position: fixed; inset: 0; background: rgba(20, 24, 33, .45); padding: 30px; overflow: auto; }
+  #print .paper { max-width: 520px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
+  #print .copy { text-align: center; font-weight: 700; border: 1px solid var(--ink); padding: 2px; margin-bottom: 8px; }
+  @media print { body * { visibility: hidden; } #print, #print * { visibility: visible; } #print { position: absolute; background: none; padding: 0; } .noprint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shop">Example POS</h1>
+  <span class="chip" id="health">health</span>
+  <span class="chip" id="counts">...</span>
+  <span class="chip" id="calendar">...</span>
+  <label class="row" id="net-wrap" style="display:none;margin:0"><input type="checkbox" id="net" style="width:auto" checked> Internet to CBMS</label>
+  <span class="muted">Bills go to a mock CBMS, never to the IRD.</span>
+</header>
+
+<main>
+  <section>
+    <h2>New bill</h2>
+    <label for="buyer">Buyer name</label>
+    <input id="buyer" value="Cash customer">
+    <label for="pan">Buyer PAN (optional, 9 digits)</label>
+    <input id="pan" inputmode="numeric" maxlength="9">
+    <label>Items (price in rupees, before VAT)</label>
+    <table class="items"><tbody id="items"></tbody></table>
+    <button id="add" type="button">Add item</button>
+    <label for="discount">Bill discount (Rs, before VAT)</label>
+    <input id="discount" placeholder="0">
+    <div class="row" style="margin-top:14px"><button class="primary" id="issue" type="button">Issue bill</button></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content:space-between">
+      <h2>Bills this fiscal year</h2>
+      <div class="row"><label for="reason" style="margin:0">Return reason</label><input id="reason" value="Customer returned the goods" style="width:220px"></div>
+    </div>
+    <table id="bill-table">
+      <colgroup><col style="width:22%"><col style="width:17%"><col style="width:19%"><col style="width:12%"><col style="width:15%"><col style="width:15%"></colgroup>
+      <thead><tr><th>Number</th><th>Date (BS / AD)</th><th>Buyer</th><th class="num">Total Rs</th><th>CBMS</th><th></th></tr></thead>
+      <tbody id="bills"></tbody>
+    </table>
+    <p class="muted">PENDING bills are stored and go to CBMS in the background. Switch the internet off above to see them wait, then drain in order.</p>
+  </section>
+</main>
+
+<div id="print"><div class="paper" id="paper"></div></div>
+
+<script src="pos.js"></script>
+</body>
+</html>

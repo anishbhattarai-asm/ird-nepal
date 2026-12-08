@@ -16,11 +16,11 @@ build differs from that doc.
 | M2 `cbms-client` + mock server | Done |
 | M3 `cbms-sync` + memory and MongoDB adapters | Done |
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
-| M6 SQLite + Postgres adapters | Done: both pass the shared storage suite |
+| M6 SQLite + Postgres adapters, Electron offline example | Done: both adapters pass the shared storage suite; the Electron example is tested under Node, its window not run here |
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
 | M7 release | Not started |
 
-281 tests (`npm test`): golden payloads computed by hand, property tests for money and
+287 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
 every response code, the storage conformance suite on memory and a real MongoDB, chaos tests
 (lost replies, two workers, dead workers, offline, return before original), the calendar and
@@ -140,15 +140,23 @@ year or month are left out, so you can pass a whole ledger.
 const purchases = await purchaseBook(myPurchaseRows, { fiscalYear: '2083.084', shopPan: '999999999' });
 ```
 
-## Example POS
+## Example POS (web and desktop)
 
-`npm run demo` builds everything and starts [examples/express-pos](examples/express-pos) on
+Two front ends for one POS ([pos-shared](examples/pos-shared): a transport-neutral service and the page):
+
+- [express-pos](examples/express-pos): the POS over HTTP. `npm run demo`, then http://localhost:3000.
+- [electron-offline-pos](examples/electron-offline-pos): a desktop app that keeps working offline, with
+  bills in a local SQLite file and the page talking to the main process over IPC. See its README to run
+  it (npm 11 needs `npm install-scripts approve electron` once).
+
+
+`npm run demo` builds everything and starts the Express POS on
 http://localhost:3000 with a mock CBMS in the same process, so nothing goes to the IRD. The page
 issues bills, prints them (BS and AD dates; reprints marked "Copy of original - n"), returns whole
 or partial bills, retries rejected ones, and has an "Internet to CBMS" switch to watch bills wait as
 PENDING and then drain in order. Bills live in memory unless `MONGO_URL` is set. A non-local
 `CBMS_URL` is refused unless `CBMS_ALLOW_REMOTE=1` and a real login (`CBMS_USER`, `CBMS_PASS`,
-`CBMS_PAN`) are given. The JSON API is in [src/app.mjs](examples/express-pos/src/app.mjs).
+`CBMS_PAN`) are given. The API is in [service.mjs](examples/pos-shared/src/service.mjs).
 
 ## CLI
 

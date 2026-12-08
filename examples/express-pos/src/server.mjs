@@ -9,8 +9,8 @@ import { Cbms, createCbmsClient } from '@cbms-local/cbms';
 import { memoryAdapter } from '@cbms-local/cbms-adapters/memory';
 import { startMockServer } from '@cbms-local/cbms-mock-server';
 import { createApp } from './app.mjs';
-import { switchableClient } from './network.mjs';
-import { settingsFromEnv } from './settings.mjs';
+import { switchableClient } from 'pos-shared/network';
+import { settingsFromEnv } from 'pos-shared/settings';
 
 // The SDK's IRD guard: a URL on an IRD host throws before any request is built, unless CBMS_ALLOW_IRD=1.
 process.env.CBMS_IRD_GUARD = '1';
