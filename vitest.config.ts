@@ -19,6 +19,7 @@ const entries: [string, string][] = [
   ['cbms-adapters/conformance', 'cbms-adapters/src/conformance.ts'],
   ['cbms-sync', 'cbms-sync/src/index.ts'],
   ['cbms-cli', 'cbms-cli/src/index.ts'],
+  ['ird-reports', 'ird-reports/src/index.ts'],
   ['cbms', 'cbms/src/index.ts'],
 ];
 

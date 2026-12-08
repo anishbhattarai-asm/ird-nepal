@@ -17,9 +17,10 @@ build differs from that doc.
 | M3 `cbms-sync` + memory and MongoDB adapters | Done |
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
 | M6 SQLite + Postgres adapters | Done: both pass the shared storage suite |
-| M5 reports, M7 release | Not started |
+| M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
+| M7 release | Not started |
 
-197 tests (`npm test`): golden payloads computed by hand, property tests for money and
+257 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
 every response code, the storage conformance suite on memory and a real MongoDB, chaos tests
 (lost replies, two workers, dead workers, offline, return before original), the calendar and
@@ -36,6 +37,7 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 | `@cbms-local/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
 | `@cbms-local/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
 | `@cbms-local/cbms-adapters` | `/memory`, `/mongodb`, `/sqlite`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
+| `@cbms-local/ird-reports` | Sales Book, Credit Note Book and CBMS sync report as JSON, CSV and XLSX |
 | `@cbms-local/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
 | `@cbms-local/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
@@ -96,6 +98,32 @@ import pg from 'pg';
 import { postgresAdapter } from '@cbms-local/cbms-adapters/postgres';
 const storage = postgresAdapter({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });
 ```
+
+## Reports
+
+```ts
+import { creditNoteBook, salesBook, syncReport, toCsv, toJson, toXlsx } from '@cbms-local/ird-reports';
+
+const sales = await salesBook(storage, { fiscalYear: '2083.084', month: 8 }); // month optional (BS, 8 = Mangsir)
+fs.writeFileSync('sales.csv', toCsv(sales));
+fs.writeFileSync('books.xlsx', toXlsx([sales, await creditNoteBook(storage, { fiscalYear: '2083.084' }), await syncReport(storage, { fiscalYear: '2083.084' })]));
+```
+
+| Report | Rows |
+|:-|:-|
+| Sales Book (बिक्री खाता) | Every bill in issue order: BS and AD date, number, buyer and PAN, every IRD amount field as sent to CBMS, CBMS state; totals |
+| Credit Note Book | Every return: dates, credit note and invoice numbers, buyer, reason, amounts, state; totals |
+| Sync report | Each BS month of the fiscal year with its AD dates: bills and credit notes issued against in CBMS, waiting, failed, rejected, and the amounts. For reconciling with the CBMS portal's "Sales Register Sync" report |
+
+Amounts are summed in paisa, so totals never drift. CSV is RFC 4180 with a UTF-8 BOM (Excel shows
+Devanagari) and text that looks like a formula prefixed with `'`. XLSX has one sheet per report,
+title and period on top, the header frozen and totals in bold; text cells are never formulas. The same
+data always gives byte-identical files, whichever storage adapter it comes from.
+
+**IRD upload Excel: not built.** `irdUploadWorkbook()` throws `NotImplementedError` until the official
+template is available; it has to match that template exactly, so nothing is guessed
+([TODO](packages/ird-reports/src/ird-upload.ts)). Purchase and Debit Note Books are not built either:
+their data comes from the host app.
 
 ## Example POS
 
@@ -217,8 +245,12 @@ year, the config entry is accepted only when it matches exactly, so it can stay 
 - **Logs mask `username` as well as `password`**, plus any password the SDK has seen inside text.
   A password your credential resolver puts in an error message before the SDK has ever seen it
   cannot be recognised, so keep secrets out of resolver errors.
+- **No exceljs.** The doc picked exceljs for XLSX, but its last release (4.4.0, December 2024) pulls in
+  `unzipper` with a high-severity Zip Slip advisory plus vulnerable `uuid` and `glob`, with no fixed
+  release. Reports use a small XLSX writer instead (no dependencies, deterministic), checked by tests
+  and once against openpyxl. `npm audit` is at 0.
 - Not built yet: `numbering.next()` (the example POS numbers bills by timestamp, which is not the
-  gap-free series per fiscal year a real POS needs), reports, SQLite and Postgres adapters.
+  gap-free series per fiscal year a real POS needs), the IRD upload Excel, Purchase and Debit Note Books.
 
 ## IRD guard
 

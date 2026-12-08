@@ -41,8 +41,8 @@ function* files(dir) {
   }
 }
 
-// Match the scope only where a package name starts: "@scope/cbms...".
-const pattern = new RegExp(`${current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/(?=cbms)`, 'g');
+// Match the scope only where one of our package names starts: "@scope/cbms..." or "@scope/ird-reports".
+const pattern = new RegExp(`${current.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/(?=cbms|ird-reports)`, 'g');
 let changed = 0;
 for (const path of files(root)) {
   const before = readFileSync(path, 'utf8');

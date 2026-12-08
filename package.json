@@ -11,6 +11,7 @@
     "packages/cbms-adapters",
     "packages/cbms-sync",
     "packages/cbms",
+    "packages/ird-reports",
     "packages/cbms-cli",
     "examples/express-pos"
   ],
