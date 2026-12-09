@@ -1,6 +1,6 @@
 {
   "name": "@nepalkit/cbms-mock-server",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Fake IRD CBMS server that can return every response code, for tests (unofficial)",
   "keywords": [
     "nepal",

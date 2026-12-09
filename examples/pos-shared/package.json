@@ -13,6 +13,6 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
-    "@nepalkit/cbms": "0.1.0-beta.0"
+    "@nepalkit/cbms": "0.1.0-beta.1"
   }
 }

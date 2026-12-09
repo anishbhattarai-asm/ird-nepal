@@ -1,6 +1,6 @@
 {
   "name": "@nepalkit/cbms-client",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Thin HTTP client for the Nepal IRD CBMS bill and bill return endpoints (unofficial)",
   "keywords": [
     "nepal",
@@ -50,6 +50,6 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@nepalkit/cbms-core": "0.1.0-beta.0"
+    "@nepalkit/cbms-core": "0.1.0-beta.1"
   }
 }
