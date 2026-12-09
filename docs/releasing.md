@@ -24,6 +24,13 @@ package to 0.1.0 (0.1.0-beta.0 while in pre mode).
 itself, run `npx changeset pre exit` and version as usual. Hold 0.1.0 until the M0 sandbox probes have
 confirmed the ⚠️ defaults.
 
+In pre mode a release moves only the `beta` tag; `latest` stays where it was. So after each beta, move
+`latest` by hand (2FA) so a plain install gets it:
+
+```sh
+npm dist-tag add @nepalkit/<name>@0.1.0-beta.<n> latest   # for each of the nine
+```
+
 ## Checks
 
 GitHub Actions ([.github/workflows/check.yml](../.github/workflows/check.yml)) runs `npm run check`
@@ -76,7 +83,7 @@ provenance.
 
 ## Settings for the workflow
 
-After the first publish, before `RELEASE_ENABLED` is set:
+All done on 2026-12-09, before the 0.1.0-beta.1 release; kept here for reference.
 
 1. **GitHub environment** `npm-publish` (created 2026-12-09): required reviewer
    `anishbhattarai-asm`; deployment branches and tags: selected, `main`; "Prevent self-review" off,
