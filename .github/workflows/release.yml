@@ -9,6 +9,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch: # start or retry a release by hand (Actions tab, or gh workflow run release.yml)
 
 permissions: {}
 
