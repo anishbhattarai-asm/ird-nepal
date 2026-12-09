@@ -1,5 +1,15 @@
 # @nepalkit/cbms
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 967e687: Package pages on npm link to the package's own folder on GitHub (homepage) and to the issue tracker (bugs).
+- Updated dependencies [967e687]
+  - @nepalkit/cbms-core@0.1.0-beta.1
+  - @nepalkit/cbms-client@0.1.0-beta.1
+  - @nepalkit/cbms-sync@0.1.0-beta.1
+
 ## 0.1.0-beta.0
 
 ### Minor Changes

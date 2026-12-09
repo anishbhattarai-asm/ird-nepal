@@ -1,5 +1,11 @@
 # @nepalkit/cbms-core
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 967e687: Package pages on npm link to the package's own folder on GitHub (homepage) and to the issue tracker (bugs).
+
 ## 0.1.0-beta.0
 
 ### Minor Changes

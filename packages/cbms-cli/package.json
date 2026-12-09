@@ -1,6 +1,6 @@
 {
   "name": "@nepalkit/cbms-cli",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Command line tool for the CBMS SDK: test a login, check sync status, retry and resume (unofficial)",
   "keywords": [
     "nepal",
@@ -55,8 +55,8 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@nepalkit/cbms-client": "0.1.0-beta.0",
-    "@nepalkit/cbms-core": "0.1.0-beta.0",
-    "@nepalkit/cbms-sync": "0.1.0-beta.0"
+    "@nepalkit/cbms-client": "0.1.0-beta.1",
+    "@nepalkit/cbms-core": "0.1.0-beta.1",
+    "@nepalkit/cbms-sync": "0.1.0-beta.1"
   }
 }
