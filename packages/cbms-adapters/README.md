@@ -7,7 +7,7 @@ Storage for the CBMS SDK, and the conformance suite every adapter must pass. Uno
 | Import | For |
 |:-|:-|
 | `@nepalkit/cbms-adapters/memory` | Tests and demos (lost on restart) |
-| `@nepalkit/cbms-adapters/mongodb` | Apps on MongoDB (driver 6 or 7, an optional peer dependency) |
+| `@nepalkit/cbms-adapters/mongodb` | Apps on MongoDB (driver 7.9.1 or newer, an optional peer dependency) |
 | `@nepalkit/cbms-adapters/postgres` | Servers and SaaS on Postgres 14+ with a `pg` Pool (optional peer dependency) |
 | `@nepalkit/cbms-adapters/conformance` | `storageConformance(make)`: the shared test cases, for your own adapter |
 
@@ -32,4 +32,6 @@ await storage.ensureSchema(); // optional: fail fast at startup
 Write your own adapter by implementing `CbmsStorage` (from `@nepalkit/cbms-core`) and running
 `storageConformance` in your tests; see [storage](../../docs/storage.md).
 
-Node `>=20.19.0` (the MongoDB driver 7 needs 20.19). MIT.
+Node `>=20.19.0` (the MongoDB driver 7 needs 20.19). The `mongodb` peer range starts at 7.9.1:
+earlier drivers have known security bugs, among them GHSA-qmhq-mh7j-xr7c (critical) and
+GHSA-77w5-j825-v4qm. MIT.

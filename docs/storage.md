@@ -5,7 +5,7 @@
 | Adapter | Use for | Needs |
 |:-|:-|:-|
 | `@nepalkit/cbms-adapters/memory` | tests and demos | nothing; lost on restart |
-| `@nepalkit/cbms-adapters/mongodb` | Node apps on MongoDB | `mongodb` driver 6+; Node 20.19+ for driver 7 |
+| `@nepalkit/cbms-adapters/mongodb` | Node apps on MongoDB | `mongodb` driver 7.9.1 or newer (older drivers have known security bugs); Node 20.19+ |
 | `@nepalkit/cbms-adapters/postgres` | servers, SaaS with many shops | `pg`, Postgres 14+, a UTF8 database |
 | `@nepalkit/cbms-adapter-sqlite` | an offline desktop POS, a one-shop server | Node `^22.13.0 \|\| >=23.4.0`, or better-sqlite3 |
 
