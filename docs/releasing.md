@@ -57,17 +57,36 @@ Changesets guide for trusted publishing:
 - **Not staged.** The Changesets docs say staged publishing does not work with Changesets yet, so
   `stagedPublishing` is off (nepal-pay stages through its own script instead).
 
-## Settings
+## The first publish: 0.1.0-beta.0 by hand
 
-Before `RELEASE_ENABLED` is set, all on the public repository:
+Trusted publishing cannot do the first publish. npm keeps trusted publishers in a package's own
+settings and refuses one for a package that does not exist yet (`npm trust github` answers 404).
+Claiming the names by staging does not help either: rejecting a new package's only staged version
+deletes its `0.0.0-stage` placeholder and the package with it (tried on 2026-12-09). So 0.1.0-beta.0
+is published from a terminal and is the one version without provenance.
 
-1. **GitHub environment.** Settings, Environments, New environment `npm-publish`: required reviewer
-   `anishbhattarai-asm`; deployment branches and tags: selected, `main`. Leave "Prevent self-review"
-   off, since the same person merges and approves. Create it first: a workflow that names a missing
-   environment creates it without protection.
-2. **npm trusted publisher**, per package on npmjs.com, Settings, Trusted Publisher, GitHub Actions.
-   A new one expires if no publish uses it within 2 days, so set these up just before the first
-   publish from the workflow.
+1. `npm run version-packages`, review the versions and CHANGELOGs, commit, push.
+2. In a terminal in the repository: `npm run check`, then `npx changeset publish`. npm asks for 2FA
+   in the browser (it may ask once per package). It publishes the nine under the tag `beta` and
+   creates git tags: push them with `git push --tags`.
+3. `npm view @nepalkit/<name> dist-tags`: if `latest` does not point at `0.1.0-beta.0`, run
+   `npm dist-tag add @nepalkit/<name>@0.1.0-beta.0 latest`, so a plain install gets the beta.
+
+## Settings for the workflow
+
+After the first publish, before `RELEASE_ENABLED` is set:
+
+1. **GitHub environment** `npm-publish` (created 2026-12-09): required reviewer
+   `anishbhattarai-asm`; deployment branches and tags: selected, `main`; "Prevent self-review" off,
+   since the same person merges and approves. It must exist before the workflow runs: a workflow
+   that names a missing environment creates it without protection.
+2. **npm trusted publisher**, per package, with 2FA. A new one expires if no publish uses it within
+   2 days, so set them up just before the next release. On npmjs.com (Settings, Trusted Publisher,
+   GitHub Actions) or from a terminal:
+
+   ```sh
+   npm trust github @nepalkit/<name> --file release.yml --repo anishbhattarai-asm/ird-nepal --env npm-publish --allow-publish -y
+   ```
 
    | Field | Value |
    |:-|:-|
@@ -78,37 +97,9 @@ Before `RELEASE_ENABLED` is set, all on the public repository:
    | Allowed actions | `npm publish` |
 
    Each package.json's `repository.url` already matches the repository, as npm requires.
-3. **npm publishing access**, per package: "Require two-factor authentication and disallow tokens".
-   Trusted publishing keeps working.
-4. **GitHub Actions.** Settings, Actions, General, "Allow GitHub Actions to create and approve pull
+3. **GitHub Actions.** Settings, Actions, General, "Allow GitHub Actions to create and approve pull
    requests" (for the Version packages pull request); then Settings, Secrets and variables, Actions,
    Variables, `RELEASE_ENABLED` = `true`.
-
-## The first publish
-
-Trusted publishing cannot do the first publish: a trusted publisher is set in a package's own
-settings on npmjs.com, so each package has to exist first. The nine packages under `packages/` no
-longer have `"private": true` (the workspace root and the examples keep it).
-
-**A. Claim the names, then publish from the workflow.** Every version, 0.1.0-beta.0 included, has
-provenance.
-
-1. `npm run build`, then in each package directory `npm stage publish --access public`, still at
-   0.0.0. Staging a package that does not exist yet publishes a public `0.0.0-stage` placeholder,
-   which creates the package; staging needs no 2FA.
-2. Reject the staged 0.0.0 versions on npmjs.com, Staged Packages, so they never go live. Check
-   that each package page exists.
-3. Do the settings above, push: the workflow opens the Version packages pull request. Merge it,
-   approve the publish job, and 0.1.0-beta.0 goes out under the tag `beta`.
-4. Check `npm view @nepalkit/<name> dist-tags`. If `latest` still points at `0.0.0-stage`, a plain
-   install would get the empty placeholder: move it with
-   `npm dist-tag add @nepalkit/<name>@0.1.0-beta.0 latest`. Then deprecate the placeholders:
-   `npm deprecate "@nepalkit/<name>@0.0.0-stage" "placeholder"`.
-
-**B. Publish 0.1.0-beta.0 by hand.** Simpler, but that one version has no provenance (it needs a
-CI build); every later one does.
-
-1. `npm run version-packages`, review the versions and CHANGELOGs, commit.
-2. `npm run check`, then `npx changeset publish` on your machine. npm asks for 2FA (it may ask once
-   per package). Push the git tags it creates: `git push --tags`.
-3. Do the settings above before the next release.
+4. **npm publishing access**, per package, once a publish from the workflow has worked: "Require
+   two-factor authentication and disallow tokens". Trusted publishing keeps working; npm's advice is
+   to verify trusted publishing first and restrict tokens after.
