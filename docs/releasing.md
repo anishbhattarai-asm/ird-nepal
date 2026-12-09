@@ -62,9 +62,10 @@ Changesets guide for trusted publishing:
 Trusted publishing cannot do the first publish. npm keeps trusted publishers in a package's own
 settings and refuses one for a package that does not exist yet (`npm trust github` answers 404).
 Claiming the names by staging does not help either: rejecting a new package's only staged version
-deletes its `0.0.0-stage` placeholder and the package with it (tried on 2026-12-09), and npm then
-blocks the name for 24 hours: a publish in that time fails with `E409 Conflict`. So 0.1.0-beta.0
-is published from a terminal and is the one version without provenance.
+deletes its `0.0.0-stage` placeholder and the package with it (tried on 2026-12-09). Publishing
+such a name then failed with `E409 Conflict` ("not fully processed"), and running it again a few
+minutes later worked. So 0.1.0-beta.0 is published from a terminal and is the one version without
+provenance.
 
 1. `npm run version-packages`, review the versions and CHANGELOGs, commit, push.
 2. In a terminal in the repository: `npm run check`, then `npx changeset publish`. npm asks for 2FA
