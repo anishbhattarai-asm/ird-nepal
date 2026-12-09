@@ -9,7 +9,7 @@ internet is down, and produces the statutory books the IRD expects.
 > ⚠️ = not defined in the spec — **confirm against the IRD sandbox before relying on it**
 >
 > Updated after the December 2026 build to match the code (packages use the npm scope
-> `@nepalkit`; nothing is published yet). Where the build chose differently from the first draft,
+> `@nepalkit`; 0.1.0-beta.0 is on npm). Where the build chose differently from the first draft,
 > the section says so.
 
 ## 1. Goals and non-goals
@@ -708,7 +708,7 @@ it comes from are dev dependencies used to generate and test it.
 | M4  | CLI + Express example                                | `cbms test-login`, `cbms status`, `cbms retry`; example POS works end to end on sandbox.             | Done against the mock; sandbox part waits for M0 |
 | M5  | `ird-reports`                                        | Sales/purchase/credit books + IRD Excel matching the current template.                               | Books and sync report done; IRD Excel waits for the template |
 | M6  | SQLite + Postgres adapters, Electron offline example | Conformance suite green on all adapters.                                                             | Done |
-| M7  | v1.0 publish                                         | Docs site, README in English + Nepali summary.                                                       | Prepared (docs, changesets in beta pre mode, CI, trusted-publishing release workflow); not published |
+| M7  | v1.0 publish                                         | Docs site, README in English + Nepali summary.                                                       | Beta 0.1.0-beta.0 on npm (docs, changesets in beta pre mode, CI, trusted-publishing release workflow); v1.0 not yet |
 
 **M0 comes first on purpose.** Every ⚠️ in this doc is a guess until the sandbox confirms it. Until
 then each guess is a config switch (README, "Open questions and where each one is switched").

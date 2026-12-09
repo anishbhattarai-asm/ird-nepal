@@ -10,8 +10,7 @@ npm install -D @nepalkit/cbms-mock-server
 ```
 
 Node 20.19 or newer (22 or 24 for production; Node 20 is past end of life). The packages are
-not on npm yet: until the first release, work inside this repo, where `npm install` at the root
-links them.
+a beta (0.1.0-beta.0), not yet verified against the IRD sandbox.
 
 ## 2. Issue a bill
 

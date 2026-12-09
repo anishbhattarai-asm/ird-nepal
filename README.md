@@ -1,5 +1,9 @@
 # ird-cbms
 
+[![npm version](https://img.shields.io/npm/v/@nepalkit/cbms)](https://www.npmjs.com/package/@nepalkit/cbms)
+[![npm downloads](https://img.shields.io/npm/dm/@nepalkit/cbms)](https://www.npmjs.com/package/@nepalkit/cbms)
+[![license](https://img.shields.io/npm/l/@nepalkit/cbms)](LICENSE)
+
 TypeScript SDK for Nepal's IRD Central Billing Monitoring System (CBMS). Unofficial.
 It sends every sales invoice and credit note to the IRD, keeps them safe while the internet
 is down, and never blocks the shop: bills are validated, frozen and stored first, then synced.
@@ -18,7 +22,7 @@ Documentation: [docs/](docs/README.md) (start with [getting started](docs/gettin
 | M4 CLI + Express example | Done against the mock CBMS. "Works end to end on the sandbox" waits for M0 |
 | M6 SQLite + Postgres adapters, Electron offline example | Done: both adapters pass the shared storage suite; the Electron example is tested under Node, its window not run here |
 | M5 reports | Sales Book, Credit Note Book and sync report done. IRD upload Excel is a stub until the official template arrives |
-| M7 release | Prepared, not published: per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets in beta pre mode (0.1.0-beta.0), CI on Node 22 and 24, a release workflow with npm trusted publishing, off until enabled ([releasing](docs/releasing.md)) |
+| M7 release | 0.1.0-beta.0 on npm since 2026-12-09 (published by hand; later releases go through the release workflow with trusted publishing and provenance). Per-package READMEs, [docs/](docs/README.md), Nepali summary, changesets in beta pre mode, CI on Node 22 and 24 ([releasing](docs/releasing.md)) |
 
 287 tests (`npm test`): golden payloads computed by hand, property tests for money and
 tax buckets, every day of the BS calendar checked against three libraries, the client against
@@ -30,20 +34,20 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 
 ## Packages
 
-| Package | What |
-|:-|:-|
-| `@nepalkit/cbms` | Everything below in one import |
-| `@nepalkit/cbms-core` | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
-| `@nepalkit/cbms-client` | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
-| `@nepalkit/cbms-sync` | `Cbms` class: outbox, worker, retries, leases, events, audit |
-| `@nepalkit/cbms-adapters` | `/memory`, `/mongodb`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
-| `@nepalkit/cbms-adapter-sqlite` | SQLite storage on Node's built-in `node:sqlite` |
-| `@nepalkit/ird-reports` | Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX |
-| `@nepalkit/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
-| `@nepalkit/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
+| Package | npm | What |
+|:-|:-|:-|
+| `@nepalkit/cbms` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms)](https://www.npmjs.com/package/@nepalkit/cbms) | Everything below in one import |
+| `@nepalkit/cbms-core` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-core)](https://www.npmjs.com/package/@nepalkit/cbms-core) | Pure logic, no I/O: paisa math, tax buckets, BS dates, validation, payload mapping. Runs in browsers too |
+| `@nepalkit/cbms-client` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-client)](https://www.npmjs.com/package/@nepalkit/cbms-client) | One request in, one typed result out, for `/api/bill` and `/api/billreturn` |
+| `@nepalkit/cbms-sync` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-sync)](https://www.npmjs.com/package/@nepalkit/cbms-sync) | `Cbms` class: outbox, worker, retries, leases, events, audit |
+| `@nepalkit/cbms-adapters` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-adapters)](https://www.npmjs.com/package/@nepalkit/cbms-adapters) | `/memory`, `/mongodb`, `/postgres`, and `/conformance` (the suite every adapter must pass) |
+| `@nepalkit/cbms-adapter-sqlite` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-adapter-sqlite)](https://www.npmjs.com/package/@nepalkit/cbms-adapter-sqlite) | SQLite storage on Node's built-in `node:sqlite` |
+| `@nepalkit/ird-reports` | [![npm version](https://img.shields.io/npm/v/@nepalkit/ird-reports)](https://www.npmjs.com/package/@nepalkit/ird-reports) | Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX |
+| `@nepalkit/cbms-cli` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-cli)](https://www.npmjs.com/package/@nepalkit/cbms-cli) | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
+| `@nepalkit/cbms-mock-server` | [![npm version](https://img.shields.io/npm/v/@nepalkit/cbms-mock-server)](https://www.npmjs.com/package/@nepalkit/cbms-mock-server) | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
-All are under the npm scope `@nepalkit`. Nothing is published yet: 0.1.0-beta.0 is next, see
-[releasing](docs/releasing.md).
+All are on npm under `@nepalkit` at 0.1.0-beta.0: a beta, not yet verified against the IRD sandbox.
+See [releasing](docs/releasing.md).
 
 ## Use
 

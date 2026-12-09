@@ -1,10 +1,10 @@
 # Releasing
 
-Nothing has been published. The nine packages are under the npm scope `@nepalkit` (the npm
-org `nepalkit` exists, requires 2FA of its members and holds no packages yet; to change the scope,
-`node scripts/set-scope.mjs @other-org`, then `npm install`). The first release is **0.1.0-beta.0**;
-every package README says "Beta: not yet verified against the IRD sandbox." The repository goes
-public before the first publish.
+**0.1.0-beta.0** is on npm since 2026-12-09, published by hand (see
+[the first publish](#the-first-publish-010-beta0-by-hand)). The nine packages are under the npm
+scope `@nepalkit` (the npm org `nepalkit` requires 2FA of its members; to change the scope,
+`node scripts/set-scope.mjs @other-org`, then `npm install`). Every package README says "Beta: not
+yet verified against the IRD sandbox." The repository is public.
 
 ## Day to day
 
