@@ -19,6 +19,10 @@
     "url": "git+https://github.com/anishbhattarai-asm/ird-nepal.git",
     "directory": "packages/cbms"
   },
+  "homepage": "https://github.com/anishbhattarai-asm/ird-nepal/tree/main/packages/cbms#readme",
+  "bugs": {
+    "url": "https://github.com/anishbhattarai-asm/ird-nepal/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
