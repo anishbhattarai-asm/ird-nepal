@@ -1,6 +1,6 @@
 {
   "name": "@nepalkit/ird-reports",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX (unofficial)",
   "keywords": [
     "nepal",
@@ -49,7 +49,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@nepalkit/cbms-core": "0.0.0",
+    "@nepalkit/cbms-core": "0.1.0-beta.0",
     "zod": "^4.6.7"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@nepalkit/cbms",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Nepal IRD CBMS SDK: issue bills and credit notes, sync them to the IRD in the background (unofficial)",
   "keywords": [
     "nepal",
@@ -46,8 +46,8 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@nepalkit/cbms-core": "0.0.0",
-    "@nepalkit/cbms-client": "0.0.0",
-    "@nepalkit/cbms-sync": "0.0.0"
+    "@nepalkit/cbms-core": "0.1.0-beta.0",
+    "@nepalkit/cbms-client": "0.1.0-beta.0",
+    "@nepalkit/cbms-sync": "0.1.0-beta.0"
   }
 }
