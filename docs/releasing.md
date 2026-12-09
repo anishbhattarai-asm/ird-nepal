@@ -100,7 +100,10 @@ provenance.
    that each package page exists.
 3. Do the settings above, push: the workflow opens the Version packages pull request. Merge it,
    approve the publish job, and 0.1.0-beta.0 goes out under the tag `beta`.
-4. Deprecate the placeholders: `npm deprecate "@nepalkit/<name>@0.0.0-stage" "placeholder"`.
+4. Check `npm view @nepalkit/<name> dist-tags`. If `latest` still points at `0.0.0-stage`, a plain
+   install would get the empty placeholder: move it with
+   `npm dist-tag add @nepalkit/<name>@0.1.0-beta.0 latest`. Then deprecate the placeholders:
+   `npm deprecate "@nepalkit/<name>@0.0.0-stage" "placeholder"`.
 
 **B. Publish 0.1.0-beta.0 by hand.** Simpler, but that one version has no provenance (it needs a
 CI build); every later one does.
