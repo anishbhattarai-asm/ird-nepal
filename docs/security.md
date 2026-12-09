@@ -49,4 +49,5 @@ IRD rules require cloud billing servers to be in Nepal ⚠️. The SDK cannot en
 
 ## Reporting a problem
 
-Until the repository is public, report security issues to the maintainer directly.
+Report vulnerabilities privately, as [SECURITY.md](../SECURITY.md) describes: the repository's Security tab,
+then Report a vulnerability. Not in a public issue.
