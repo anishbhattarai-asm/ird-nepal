@@ -9,7 +9,7 @@ internet is down, and produces the statutory books the IRD expects.
 > ⚠️ = not defined in the spec — **confirm against the IRD sandbox before relying on it**
 >
 > Updated after the December 2026 build to match the code (packages use the npm scope
-> `@nepalkit` and stay private until the first release). Where the build chose differently from the first draft,
+> `@nepalkit`; nothing is published yet). Where the build chose differently from the first draft,
 > the section says so.
 
 ## 1. Goals and non-goals

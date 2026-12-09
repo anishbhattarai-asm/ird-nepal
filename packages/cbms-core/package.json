@@ -1,7 +1,6 @@
 {
   "name": "@nepalkit/cbms-core",
   "version": "0.0.0",
-  "private": true,
   "description": "Pure logic for Nepal IRD CBMS: money, tax buckets, BS dates, validation and payload mapping (unofficial)",
   "keywords": [
     "nepal",

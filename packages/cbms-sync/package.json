@@ -1,7 +1,6 @@
 {
   "name": "@nepalkit/cbms-sync",
   "version": "0.0.0",
-  "private": true,
   "description": "Outbox, sync worker, retries and events for Nepal IRD CBMS (unofficial)",
   "keywords": [
     "nepal",

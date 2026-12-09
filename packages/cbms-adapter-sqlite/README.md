@@ -20,4 +20,4 @@ const storage = sqliteAdapter({ database: await openSqlite('shop.db') }); // WAL
 - Triggers refuse `DELETE` on bills and any change to audit entries, even from raw SQL.
 
 See [storage](../../docs/storage.md) and the [Electron example](../../examples/electron-offline-pos).
-Private, not published yet. MIT.
+MIT.

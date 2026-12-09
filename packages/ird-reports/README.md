@@ -24,4 +24,4 @@ Amounts are summed in paisa; the same data always gives byte-identical files. Th
 in (no dependencies). **The IRD upload Excel is not built:** `irdUploadWorkbook()` throws until the
 official template is available.
 
-Node `>=20.19.0`. See [reports](../../docs/reports.md). Private, not published yet. MIT.
+Node `>=20.19.0`. See [reports](../../docs/reports.md). MIT.

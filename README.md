@@ -42,7 +42,7 @@ with the server clock in six time zones from UTC-11 to UTC+14.
 | `@nepalkit/cbms-cli` | The `cbms` command: test a login, status, list, show, sync, retry, resume, calendar |
 | `@nepalkit/cbms-mock-server` | Fake CBMS that stores bills like the real one and can be told to answer any code, hang, or drop the reply after saving |
 
-All are `private` under the npm scope `@nepalkit` and nothing is published yet; see
+All are under the npm scope `@nepalkit`. Nothing is published yet: 0.1.0-beta.0 is next, see
 [releasing](docs/releasing.md).
 
 ## Use

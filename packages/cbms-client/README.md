@@ -21,4 +21,4 @@ else console.log(result.error.code); // AUTH, DATA, NEEDS_ORIGINAL or TRANSIENT
 - **IRD guard:** with `CBMS_IRD_GUARD=1` any IRD URL throws before a request is built, unless
   `CBMS_ALLOW_IRD=1`. The repo's tests and examples switch it on.
 
-Node `>=20.19.0`. See [sync and offline](../../docs/sync-and-offline.md). Private, not published yet. MIT.
+Node `>=20.19.0`. See [sync and offline](../../docs/sync-and-offline.md). MIT.

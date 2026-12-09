@@ -32,4 +32,4 @@ await storage.ensureSchema(); // optional: fail fast at startup
 Write your own adapter by implementing `CbmsStorage` (from `@nepalkit/cbms-core`) and running
 `storageConformance` in your tests; see [storage](../../docs/storage.md).
 
-Node `>=20.19.0` (the MongoDB driver 7 needs 20.19). Private, not published yet. MIT.
+Node `>=20.19.0` (the MongoDB driver 7 needs 20.19). MIT.

@@ -24,4 +24,4 @@ const c = computeInvoice([{ name: 'Rice', qty: 2, unitPrice: 2500_00, tax: 'VAT'
 formatRupees(c.grandTotal); // "5650.00"
 ```
 
-Node `>=20.19.0`. See the [docs](../../docs/README.md). Private, not published yet. MIT.
+Node `>=20.19.0`. See the [docs](../../docs/README.md). MIT.

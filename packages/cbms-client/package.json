@@ -1,7 +1,6 @@
 {
   "name": "@nepalkit/cbms-client",
   "version": "0.0.0",
-  "private": true,
   "description": "Thin HTTP client for the Nepal IRD CBMS bill and bill return endpoints (unofficial)",
   "keywords": [
     "nepal",

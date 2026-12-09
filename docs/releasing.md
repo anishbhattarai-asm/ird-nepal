@@ -1,6 +1,6 @@
 # Releasing
 
-Nothing has been published. Every package is `private`, under the npm scope `@nepalkit` (the npm
+Nothing has been published. The nine packages are under the npm scope `@nepalkit` (the npm
 org `nepalkit` exists, requires 2FA of its members and holds no packages yet; to change the scope,
 `node scripts/set-scope.mjs @other-org`, then `npm install`). The first release is **0.1.0-beta.0**;
 every package README says "Beta: not yet verified against the IRD sandbox." The repository goes
@@ -87,8 +87,8 @@ Before `RELEASE_ENABLED` is set, all on the public repository:
 ## The first publish
 
 Trusted publishing cannot do the first publish: a trusted publisher is set in a package's own
-settings on npmjs.com, so each package has to exist first. Both ways start by removing
-`"private": true` from the nine packages under `packages/` (not from the examples).
+settings on npmjs.com, so each package has to exist first. The nine packages under `packages/` no
+longer have `"private": true` (the workspace root and the examples keep it).
 
 **A. Claim the names, then publish from the workflow.** Every version, 0.1.0-beta.0 included, has
 provenance.

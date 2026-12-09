@@ -19,4 +19,4 @@ await mock.close();
 
 Also a command: `cbms-mock-server --port 8080`. Nothing here talks to the IRD.
 
-Node `>=20.19.0`. Private, not published yet. MIT.
+Node `>=20.19.0`. MIT.

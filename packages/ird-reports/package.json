@@ -1,7 +1,6 @@
 {
   "name": "@nepalkit/ird-reports",
   "version": "0.0.0",
-  "private": true,
   "description": "Sales, Purchase, Credit Note and Debit Note Books and the CBMS sync report, as JSON, CSV and XLSX (unofficial)",
   "keywords": [
     "nepal",

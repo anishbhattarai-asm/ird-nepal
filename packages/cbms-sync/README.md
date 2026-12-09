@@ -24,4 +24,4 @@ cbms.on('backlog', (tenantId, status, reasons) => alert(tenantId, reasons)); // 
 ```
 
 Node `>=20.19.0`. See [sync and offline](../../docs/sync-and-offline.md) and
-[compliance](../../docs/compliance.md). Private, not published yet. MIT.
+[compliance](../../docs/compliance.md). MIT.

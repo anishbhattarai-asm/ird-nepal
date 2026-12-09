@@ -35,4 +35,4 @@ cbms.on('synced', (r) => console.log('in CBMS', r.number));
 Node `>=20.19.0`. Start with the [getting started guide](../../docs/getting-started.md); the
 [configuration reference](../../ARCHITECTURE.md#19-configuration-reference) lists every option.
 
-Private, not published yet. MIT.
+MIT.

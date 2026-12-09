@@ -25,4 +25,4 @@ code 100 means a wrong login, 105 (or 101) means the login worked and nothing wa
 checks on the IRD side is unconfirmed until the sandbox spike (M0), so any non-local URL needs
 `--confirm-remote`.
 
-Node `>=20.19.0`. Private, not published yet. MIT.
+Node `>=20.19.0`. MIT.

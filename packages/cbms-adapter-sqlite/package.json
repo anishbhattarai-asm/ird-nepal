@@ -1,7 +1,6 @@
 {
   "name": "@nepalkit/cbms-adapter-sqlite",
   "version": "0.0.0",
-  "private": true,
   "description": "SQLite storage for the CBMS SDK on Node's built-in node:sqlite, for offline desktop POS (unofficial)",
   "keywords": [
     "nepal",
