@@ -37,7 +37,7 @@
     }
   },
   "bin": {
-    "cbms": "./bin/cbms.mjs"
+    "cbms": "bin/cbms.mjs"
   },
   "files": [
     "dist",

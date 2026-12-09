@@ -47,6 +47,6 @@
     "build": "tsup"
   },
   "bin": {
-    "cbms-mock-server": "./bin/cbms-mock-server.mjs"
+    "cbms-mock-server": "bin/cbms-mock-server.mjs"
   }
 }
